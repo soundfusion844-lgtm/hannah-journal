@@ -1,0 +1,17 @@
+{
+  "name": "Hannah's Journal",
+  "short_name": "Hannah",
+  "description": "A lovely journal, stories, and self-care app for Hannah Njeri.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#eef2ff",
+  "theme_color": "#2746b8",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
