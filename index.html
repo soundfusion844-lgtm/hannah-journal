@@ -143,6 +143,7 @@
           <h1>Hannah's Journal</h1>
           <p>A lovely, calm space for Hannah Njeri to write her thoughts, keep sweet memories, and read beautiful stories. Have a wonderful day, Hannah — you deserve every good thing. 🌷</p>
           <div class="hero-quote">"Good day, Hannah 💙 May today be soft on your heart, kind to your spirit, and full of beautiful little moments." ✨</div>
+        <div style="margin-top:10px;color:#fff;font-size:15px;opacity:.95">Dear Hannah Njeri, you deserve to be happy every single day. 🌷</div>
         </div>
         <div style="text-align:right;position:relative">
           <div style="font-size:54px;line-height:1">📖🌸</div>
@@ -161,6 +162,7 @@
       <button data-tab="write" onclick="switchTab('write',this)">✍️ Write New</button>
       <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels & Stories</button>
       <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
+      <button data-tab="jar" onclick="switchTab('jar',this)">🌈 Happiness Jar</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
     </nav>
 
@@ -300,6 +302,27 @@
       </div>
     </section>
 
+    <!-- HAPPINESS JAR TAB -->
+    <section id="tab-jar" class="hidden">
+      <div class="layout">
+        <div class="panel">
+          <h2>🌈 Happiness Jar</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-top:0">Save little happy moments, blessings, and memories. On hard days, open one and smile. 💙</p>
+          <label for="jarText">Add a happy memory</label>
+          <textarea id="jarText" style="min-height:120px;font-family:Segoe UI,sans-serif;font-size:16px" placeholder="Something that made me happy today... 😊"></textarea>
+          <div class="toolbar" style="margin-top:12px">
+            <button class="btn btn-primary" onclick="addJarNote()">💙 Save to Jar</button>
+            <button class="btn btn-soft" onclick="pickJarNote()">✨ Open a happy note</button>
+          </div>
+          <div id="jarPick" style="display:none;margin-top:14px;background:#f0f4ff;border:1px solid #d6e1ff;border-radius:16px;padding:18px;color:#24305f;line-height:1.8;font-family:Georgia,serif;font-size:18px"></div>
+        </div>
+        <div class="panel">
+          <h2>🫙 My Happy Notes</h2>
+          <div id="jarList" style="display:grid;gap:12px"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT TAB -->
     <section id="tab-about" class="hidden">
       <div class="panel" style="max-width:860px;margin:0 auto;">
@@ -339,6 +362,43 @@ let entries = [];
 let currentId = null;
 let editingId = null;
 let currentFilter = 'all';
+let jarNotes = [];
+const JAR_KEY='hannah_happiness_jar_v1';
+function loadJar(){ try{ jarNotes=JSON.parse(localStorage.getItem(JAR_KEY)||'[]'); }catch(e){ jarNotes=[]; } if(!Array.isArray(jarNotes)) jarNotes=[];
+  if(!jarNotes.length){ jarNotes=[
+    {id:uid(), text:'Hannah is loved more than she knows. ??', date:todayStr(), emoji:'??'},
+    {id:uid(), text:'Today is a beautiful day to smile and be happy. ??', date:todayStr(), emoji:'??'},
+    {id:uid(), text:'I am proud of myself for trying every day. ?', date:todayStr(), emoji:'?'}
+  ]; saveJar(); }
+}
+function saveJar(){ localStorage.setItem(JAR_KEY, JSON.stringify(jarNotes)); }
+function addJarNote(){
+  const ta=document.getElementById('jarText'); const text=(ta.value||'').trim();
+  if(!text){ showToast('Write a happy note first 🌸'); return; }
+  jarNotes.unshift({id:uid(), text, date:todayStr(), emoji:['🌸','💙','✨','😊','🌈','🥰'][Math.floor(Math.random()*6)]});
+  saveJar(); ta.value=''; renderJar(); showToast('Saved in your Happiness Jar 💙'); burstHearts();
+}
+function deleteJarNote(id){ if(!confirm('Delete this happy note?')) return; jarNotes=jarNotes.filter(n=>n.id!==id); saveJar(); renderJar(); }
+function pickJarNote(){
+  if(!jarNotes.length){ showToast('Add a happy note first 💙'); return; }
+  const n=jarNotes[Math.floor(Math.random()*jarNotes.length)];
+  const el=document.getElementById('jarPick');
+  el.style.display='block';
+  el.innerHTML = `<div style="font-size:13px;color:#6b7280;margin-bottom:6px">📅 ${niceDate(n.date)}</div><div>${escapeHtml(n.emoji||'💙')} ${escapeHtml(n.text)}</div>`;
+  burstHearts();
+}
+function renderJar(){
+  const list=document.getElementById('jarList');
+  if(!jarNotes.length){ list.innerHTML='<div class="empty"><div class="big">🫙</div><div><strong>Your jar is empty</strong></div><div style="margin-top:6px">Add your first happy memory.</div></div>'; return; }
+  list.innerHTML = jarNotes.map(n=>`
+    <div style="background:#fff;border:1px solid #e8ecfb;border-radius:16px;padding:16px">
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div style="font-size:14px;color:#6b7280">📅 ${escapeHtml(niceDate(n.date))}</div>
+        <button class="btn-danger btn" style="padding:6px 10px;font-size:12px" onclick="deleteJarNote('${n.id}')">Delete</button>
+      </div>
+      <div style="margin-top:8px;line-height:1.8;color:#33406a;font-size:16px;white-space:pre-wrap">${escapeHtml(n.emoji||'💙')} ${escapeHtml(n.text)}</div>
+    </div>`).join('');
+}
 const WISHES = [
   "Hannah, may your day be as beautiful as your smile. 🌸",
   "You deserve peace, love, and every good thing coming your way. 💙",
@@ -704,7 +764,7 @@ function updateStats(){
 }
 
 function switchTab(tab, btn){
-  ['journals','write','novels','forher','about'].forEach(t=>{
+  ['journals','write','novels','forher','jar','about'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
@@ -929,12 +989,14 @@ function init(){
   document.getElementById('jDate').value=todayStr();
   renderEmojiBar();
   load(); seedIfEmpty(); save();
+  loadJar();
   renderJournals();
   renderNovelLibrary();
   renderGreeting();
   renderWish();
   maybeShowGift();
   renderForHannah();
+  renderJar();
 }
 init();
 </script>
