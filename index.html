@@ -184,6 +184,7 @@
       <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
       <button data-tab="jar" onclick="switchTab('jar',this)">🌈 Happiness Jar</button>
       <button data-tab="period" onclick="switchTab('period',this)">🌺 Period Care</button>
+      <button data-tab="companion" onclick="switchTab('companion',this)">🎙️ Companion</button>
       <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
     </nav>
@@ -228,6 +229,7 @@
           <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('forher', document.querySelector('[data-tab=\'forher\']'))">💝 Open When...</button>
           <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('jar', document.querySelector('[data-tab=\'jar\']'))">🌈 Happiness Jar</button>
           <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('period', document.querySelector('[data-tab=\'period\']'))">🌺 Period Care</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('companion', document.querySelector('[data-tab=\'companion\']'))">🎙️ Talk to Companion</button>
           <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('novels', document.querySelector('[data-tab=\'novels\']'))">📚 Read a Novel</button>
         </div>
       </div>
@@ -425,6 +427,30 @@
       </div>
     </section>
 
+    <!-- COMPANION TAB -->
+    <section id="tab-companion" class="hidden">
+      <div class="panel" style="max-width:980px;margin:0 auto;">
+        <h2>🎙️ Hannah's Companion</h2>
+        <p style="color:var(--muted);line-height:1.8;margin-top:0">A gentle voice companion for Hannah. It can listen and talk back (works best in Chrome/Edge). 💙</p>
+        <div class="note" style="margin-bottom:14px">This is a supportive in-app companion (not a real person/doctor). For serious help, please reach out to someone you trust.</div>
+        <div id="chatLog" style="height:360px;overflow:auto;background:#f7f9ff;border:1px solid #e3e9fb;border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px"></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-soft" onclick="quickTalk('I need encouragement')">💙 Encourage me</button>
+          <button class="btn btn-soft" onclick="quickTalk('I feel sad')">🌸 I feel sad</button>
+          <button class="btn btn-soft" onclick="quickTalk('I am on my period')">🌺 Period comfort</button>
+          <button class="btn btn-soft" onclick="quickTalk('Give me an affirmation')">✨ Affirmation</button>
+          <button class="btn btn-soft" onclick="quickTalk('Help me journal')">✍️ Journal help</button>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;align-items:center">
+          <input type="text" id="chatInput" placeholder="Type here... e.g. I need a good day message" style="flex:1;min-width:220px" onkeydown="if(event.key==='Enter'){sendChat();}" />
+          <button class="btn btn-primary" onclick="sendChat()">Send</button>
+          <button class="btn btn-soft" id="micBtn" onclick="toggleListen()">🎤 Talk</button>
+          <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:#44507a"><input type="checkbox" id="voiceOn" checked /> Voice on</label>
+        </div>
+        <div id="chatStatus" style="margin-top:10px;font-size:13px;color:#6b7280"></div>
+      </div>
+    </section>
+
     <!-- ABOUT TAB -->
     <section id="tab-about" class="hidden">
       <div class="panel" style="max-width:860px;margin:0 auto;">
@@ -460,7 +486,7 @@ You are thoughtful, you are special, and your words matter. Keep writing, keep d
     <button class="bn" data-tab="write" onclick="switchTab('write',this)"><span class="ico">✍️</span><span>Write</span></button>
     <button class="bn" data-tab="forher" onclick="switchTab('forher',this)"><span class="ico">💝</span><span>For You</span></button>
     <button class="bn" data-tab="jar" onclick="switchTab('jar',this)"><span class="ico">🌈</span><span>Jar</span></button>
-    <button class="bn" data-tab="novels" onclick="switchTab('novels',this)"><span class="ico">📚</span><span>Read</span></button>
+    <button class="bn" data-tab="companion" onclick="switchTab('companion',this)"><span class="ico">🎙️</span><span>Talk</span></button>
   </nav>
   <div class="toast" id="toast"></div>
 
@@ -516,6 +542,70 @@ function renderAffirmation(randomize){
   document.getElementById('affirmationCard').innerHTML=`<div style="font-size:14px;color:#6b7280;font-weight:700;margin-bottom:10px">FOR HANNAH 💙</div><div style="font-family:Georgia,serif;font-size:28px;line-height:1.5;color:#1f2f66">${a}</div>`;
 }
 let breathTimer=null, breathPhase=0;
+// Companion
+let recognition=null; let listening=false;
+function addChat(role, text){
+  const log=document.getElementById('chatLog'); if(!log) return;
+  const wrap=document.createElement('div');
+  wrap.style.display='flex'; wrap.style.justifyContent=role==='user'?'flex-end':'flex-start';
+  const bubble=document.createElement('div');
+  bubble.style.maxWidth='78%'; bubble.style.padding='12px 14px'; bubble.style.borderRadius='16px'; bubble.style.lineHeight='1.7'; bubble.style.whiteSpace='pre-wrap';
+  bubble.style.background=role==='user'?'#2746b8':'#ffffff';
+  bubble.style.color=role==='user'?'#fff':'#2a3458';
+  bubble.style.border=role==='user'?'none':'1px solid #dbe3ff';
+  bubble.textContent=text;
+  wrap.appendChild(bubble); log.appendChild(wrap); log.scrollTop=log.scrollHeight;
+}
+function speakText(text){
+  const on=document.getElementById('voiceOn'); if(!on || !on.checked) return;
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);
+  u.rate=0.95; u.pitch=1.05; u.volume=1;
+  const voices=window.speechSynthesis.getVoices();
+  const pick=voices.find(v=>/female|zira|samantha|google uk english female/i.test(v.name)) || voices.find(v=>/en/i.test(v.lang)) || voices[0];
+  if(pick) u.voice=pick;
+  window.speechSynthesis.speak(u);
+}
+function companionReply(msg){
+  const m=(msg||'').toLowerCase();
+  const name='Hannah';
+  if(/hello|hi|hey|good morning|good afternoon|good evening/.test(m)) return `Hi ${name} 💙 It's so nice to talk with you. How are you feeling today?`;
+  if(/sad|down|cry|lonely|hurt|depress/.test(m)) return `I'm sorry you're feeling this way, ${name}. Your feelings matter. Take a deep breath with me. You are not alone, and this hard moment will pass. Would you like an encouraging message or a journal prompt? 🌸`;
+  if(/period|cramp|pms|tired|bloated/.test(m)) return `Oh ${name}, be gentle with yourself today. Rest, drink some warm water, and wear something comfy. Your body is doing a lot. You deserve softness and care. 💙🌺`;
+  if(/encourage|motivat|give up|can't|cant/.test(m)) return `${name}, you are stronger than you think. Even small steps count. I'm proud of you for showing up. You can do hard things, and you deserve good things. ✨`;
+  if(/affirm|confidence|love myself/.test(m)) return `Here is your affirmation, ${name}: I am worthy of love, peace, and happiness. I am enough, exactly as I am. 💙`;
+  if(/journal|write|prompt/.test(m)) return `Let's journal, ${name}. Try this: "Today my heart feels..." or "One thing I am grateful for is...". You can also press "Journal help" and then open Write Journal. ✍️`;
+  if(/happy|good day|smile/.test(m)) return `Yay ${name}! I love that. You deserve a beautiful day full of smiles, peace, and sweet moments. Keep shining. 🌷`;
+  if(/anxious|stress|overwhelm|panic/.test(m)) return `Let's slow down together, ${name}. Inhale slowly... hold... and exhale. You are safe right now. One thing at a time is enough. 💙`;
+  if(/thank/.test(m)) return `Anytime, ${name}. I'm always here to cheer you on. 💙`;
+  return `I'm here with you, ${name}. You can tell me if you feel happy, sad, tired, stressed, or need encouragement. I can also give you an affirmation or a journal prompt. 💙`;
+}
+function sendChat(){
+  const inp=document.getElementById('chatInput'); const msg=(inp.value||'').trim(); if(!msg) return;
+  addChat('user', msg); inp.value='';
+  const reply=companionReply(msg);
+  setTimeout(()=>{ addChat('assistant', reply); speakText(reply); }, 350);
+}
+function quickTalk(msg){ document.getElementById('chatInput').value=msg; sendChat(); }
+function toggleListen(){
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  const status=document.getElementById('chatStatus');
+  if(!SR){ status.textContent='Voice listening is not supported on this browser. Try Chrome/Edge, or type your message.'; return; }
+  if(listening && recognition){ recognition.stop(); return; }
+  recognition = new SR(); recognition.lang='en-US'; recognition.interimResults=false; recognition.maxAlternatives=1;
+  listening=true; document.getElementById('micBtn').textContent='🛑 Listening...'; status.textContent='Listening... speak now, Hannah 💙';
+  recognition.onresult=(e)=>{ const t=e.results[0][0].transcript; document.getElementById('chatInput').value=t; sendChat(); };
+  recognition.onerror=()=>{ status.textContent='Could not hear clearly. Please try again or type your message.'; };
+  recognition.onend=()=>{ listening=false; document.getElementById('micBtn').textContent='🎤 Talk'; if(status.textContent.startsWith('Listening')) status.textContent=''; };
+  recognition.start();
+}
+function initCompanion(){
+  const log=document.getElementById('chatLog'); if(!log || log.dataset.ready) return;
+  log.dataset.ready='1';
+  const msg=`Hi Hannah 💙 I'm your little companion. I can talk with you, encourage you, and give you warm messages. How are you feeling today?`;
+  addChat('assistant', msg);
+}
 function startBreathing(){
   stopBreathing();
   const circle=document.getElementById('breathCircle');
@@ -1014,7 +1104,7 @@ function updateStats(){
 }
 
 function switchTab(tab, btn){
-  ['journals','write','novels','forher','jar','period','about'].forEach(t=>{
+  ['journals','write','novels','forher','jar','period','companion','about'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active', b.dataset.tab===tab));
@@ -1022,6 +1112,7 @@ function switchTab(tab, btn){
   if(tab==='journals') renderJournals();
   if(tab==='novels') renderNovelLibrary();
   if(tab==='write' && !editingId) prepareNewForm();
+  if(tab==='companion') initCompanion();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
