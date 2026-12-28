@@ -125,6 +125,8 @@
     .pill-btn.active{background:#2746b8;color:#fff}
     .journal-filters{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
     .progress-note{font-size:12px;color:#6b7280;margin-top:8px}
+    .forher-layout{grid-template-columns:1fr 1fr}
+    @media (max-width:980px){.forher-layout{grid-template-columns:1fr}}
     @media (max-width:700px){.hero{padding:22px}.reader .r-title{font-size:30px}.wish-card .wish-text{font-size:20px}.modal h3{font-size:28px}}
     @media print{
       body{background:#fff}.hero,.nav,.no-print,.entry-list-panel,.toolbar,.footer-note,.toast{display:none !important}
@@ -158,6 +160,7 @@
       <button class="active" data-tab="journals" onclick="switchTab('journals',this)">📓 My Journals</button>
       <button data-tab="write" onclick="switchTab('write',this)">✍️ Write New</button>
       <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels & Stories</button>
+      <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
     </nav>
 
@@ -264,6 +267,35 @@
             <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
           </div>
           <div id="novelContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FOR HANNAH TAB -->
+    <section id="tab-forher" class="hidden">
+      <div class="layout" style="grid-template-columns:1fr 1fr;">
+        <div class="panel">
+          <h2>💝 Open When...</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-top:0">Little notes for Hannah, for any moment. Tap one whenever you need it. 💙</p>
+          <div id="openWhenList" style="display:grid;gap:12px"></div>
+          <div id="openWhenCard" style="margin-top:16px;display:none;background:linear-gradient(135deg,#eef2ff,#f8f9ff);border:1px solid #dbe3ff;border-radius:18px;padding:20px">
+            <div id="openWhenTitle" style="font-weight:800;color:#1f2f66;font-size:20px;margin-bottom:8px;font-family:Georgia,serif"></div>
+            <div id="openWhenBody" style="color:#3f4968;line-height:1.9;font-size:16px;white-space:pre-wrap"></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>🌸 Smile Corner</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-top:0">For the days you need a little sunshine.</p>
+          <div style="background:linear-gradient(135deg,#2746b8,#5a7be8);color:#fff;border-radius:20px;padding:24px;text-align:center;box-shadow:0 12px 28px rgba(39,70,184,.22);margin-bottom:16px">
+            <div style="font-size:14px;opacity:.9;font-weight:700;letter-spacing:.4px">A MESSAGE FOR HANNAH</div>
+            <div id="smileMsg" style="font-family:Georgia,serif;font-size:26px;line-height:1.5;margin:14px 0">You are beautiful, loved, and enough. 💙</div>
+            <button class="btn" style="background:#fff;color:#2746b8" onclick="newSmile()">Tap for a smile ✨</button>
+          </div>
+          <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none">
+            <h2 style="font-size:18px;margin-bottom:10px">🌟 Reasons Hannah Is Amazing</h2>
+            <ul id="reasonsList" style="margin:0;padding-left:20px;color:#44507a;line-height:2"></ul>
+          </div>
+          <div class="note" style="margin-top:16px">💙 Hannah, no matter what kind of day you're having, you are never alone, you are never too much, and you are always worthy of good things.</div>
         </div>
       </div>
     </section>
@@ -542,6 +574,61 @@ function renderGreeting(){
       </div>
     </div>`;
 }
+const OPEN_WHEN = [
+  {icon:'😔', title:'Open when you feel sad', body:"Dear Hannah, 💙\n\nIt’s okay to feel sad sometimes. Your feelings are real, and they matter. But please remember: this moment will pass.\n\nYou have survived hard days before, and you will get through this too. You are stronger than you feel right now.\n\nTake a deep breath. Drink some water. Rest if you need to. And remember — you are deeply loved. 🌸\n\nYou are not alone."},
+  {icon:'😴', title:'Open when you feel tired', body:"Dear Hannah, 💙\n\nYou’ve been carrying a lot, and it’s okay to rest. Rest is not laziness — it’s care.\n\nClose your eyes for a moment. Breathe slowly. You don’t have to do everything today.\n\nI’m proud of you for trying, even when you’re tired. 🌙\n\nBe gentle with yourself."},
+  {icon:'💪', title:'Open when you need motivation', body:"Hannah, listen to me 💙\n\nYou are capable. You are smart. You are powerful in ways you don’t even see yet.\n\nStart small. One step is enough. One page is enough. One try is enough.\n\nDon’t give up on yourself — your future needs you. You’ve got this! ✨💪"},
+  {icon:'🥰', title:'Open when you need love', body:"Dear Hannah, 💙\n\nYou are so loved. More than you know.\n\nYou deserve the kind of love that feels safe, warm, and true. You deserve kindness, respect, and gentle care.\n\nNever forget: you are worthy of beautiful love — especially from yourself. 🌷"},
+  {icon:'😕', title:'Open when you doubt yourself', body:"Hannah 💙\n\nStop for a second and look how far you’ve come.\n\nYou are not behind. You are not failing. You are learning, growing, and becoming.\n\nEven on messy days, you are still moving forward. Trust yourself. You are enough, exactly as you are. ✨"},
+  {icon:'🌅', title:'Open when you need a good day', body:"Good day, Hannah! 🌞💙\n\nToday is a new chance. A fresh start. A clean page.\n\nMay your morning be calm, your afternoon be bright, and your evening be peaceful.\n\nSmile today — something good is on its way to you. You deserve a beautiful day. 🌸✨"}
+];
+const SMILES = [
+  "You are beautiful, loved, and enough. 💙",
+  "Hannah, your smile can light up a whole room. 🌸",
+  "The world is better because you are in it. ✨",
+  "You deserve happiness today and always. 💝",
+  "You are stronger than every hard day you’ve faced. 💪",
+  "Someone is grateful for you right now. 🥰",
+  "Your heart is pure gold, Hannah. 🌟",
+  "Keep shining — you were made for beautiful things. 🌈",
+  "Today is lucky to have you in it. ☀️",
+  "Hannah Njeri, never forget how special you are. 💙"
+];
+const REASONS = [
+  "You have a kind and beautiful heart. 💙",
+  "You keep going even when things are hard.",
+  "Your thoughts and feelings matter.",
+  "You make life sweeter for people around you. 🌸",
+  "You are growing into an amazing woman.",
+  "You deserve joy, peace, and love. ✨"
+];
+function renderForHannah(){
+  const list=document.getElementById('openWhenList');
+  list.innerHTML = OPEN_WHEN.map((o,i)=>`<button class="btn btn-soft" style="justify-content:flex-start;text-align:left;font-size:15px;padding:14px 16px" onclick="openWhen(${i})">${o.icon} ${o.title}</button>`).join('');
+  document.getElementById('reasonsList').innerHTML = REASONS.map(r=>`<li>${r}</li>`).join('');
+}
+function openWhen(i){
+  const o=OPEN_WHEN[i];
+  document.getElementById('openWhenCard').style.display='block';
+  document.getElementById('openWhenTitle').textContent = o.icon + ' ' + o.title;
+  document.getElementById('openWhenBody').textContent = o.body;
+}
+function newSmile(){
+  const msg = SMILES[Math.floor(Math.random()*SMILES.length)];
+  document.getElementById('smileMsg').textContent = msg;
+  burstHearts();
+}
+function burstHearts(){
+  const hearts=['💙','🌸','✨','💝','🥰','🌷'];
+  for(let i=0;i<14;i++){
+    const s=document.createElement('div');
+    s.textContent=hearts[Math.floor(Math.random()*hearts.length)];
+    s.style.cssText=`position:fixed;left:${10+Math.random()*80}vw;bottom:-20px;font-size:${18+Math.random()*20}px;z-index:999;pointer-events:none;transition:transform 2.2s ease, opacity 2.2s ease`;
+    document.body.appendChild(s);
+    requestAnimationFrame(()=>{ s.style.transform=`translateY(-${60+Math.random()*40}vh) translateX(${(-30+Math.random()*60)}px) rotate(${(-40+Math.random()*80)}deg)`; s.style.opacity='0'; });
+    setTimeout(()=>s.remove(),2300);
+  }
+}
 const PROMPTS = [
   "What made you smile today? 😊",
   "Three things I’m grateful for today... 🙏",
@@ -617,7 +704,7 @@ function updateStats(){
 }
 
 function switchTab(tab, btn){
-  ['journals','write','novels','about'].forEach(t=>{
+  ['journals','write','novels','forher','about'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
@@ -728,7 +815,7 @@ function saveEntry(){
   } else {
     const e={id:uid(), title, date, mood, body, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
     entries.push(e); currentId=e.id;
-    showToast('Journal saved beautifully 💙');
+    showToast('Journal saved beautifully 💙'); burstHearts();
   }
   editingId=null;
   save();
@@ -847,6 +934,7 @@ function init(){
   renderGreeting();
   renderWish();
   maybeShowGift();
+  renderForHannah();
 }
 init();
 </script>
