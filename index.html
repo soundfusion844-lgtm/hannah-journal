@@ -163,6 +163,7 @@
       <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels & Stories</button>
       <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
       <button data-tab="jar" onclick="switchTab('jar',this)">🌈 Happiness Jar</button>
+      <button data-tab="period" onclick="switchTab('period',this)">🌺 Period Care</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
     </nav>
 
@@ -323,6 +324,40 @@
       </div>
     </section>
 
+    <!-- PERIOD CARE TAB -->
+    <section id="tab-period" class="hidden">
+      <div class="layout">
+        <div class="panel">
+          <h2>🌺 Period Care</h2>
+          <p style="color:var(--muted);line-height:1.8;margin-top:0">A gentle private tracker for Hannah. Saved only on this device. 💙</p>
+          <div id="periodComfort" style="background:linear-gradient(135deg,#fff0f5,#f4f6ff);border:1px solid #f2d7e5;border-radius:18px;padding:18px;margin-bottom:16px">
+            <div style="font-weight:800;color:#9a2f5d;margin-bottom:6px">💌 Warm message for you</div>
+            <div id="periodMsg" style="color:#5a3550;line-height:1.85;font-size:16px"></div>
+            <button class="btn btn-soft" style="margin-top:10px" onclick="newPeriodMsg()">Another warm message 🤍</button>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+            <div class="field"><label for="pStart">Period start date</label><input type="date" id="pStart"></div>
+            <div class="field"><label for="pEnd">Period end date (optional)</label><input type="date" id="pEnd"></div>
+          </div>
+          <div class="form-grid" style="grid-template-columns:1fr 1fr;margin-top:10px">
+            <div class="field"><label for="pCycle">Cycle length (days)</label><input type="text" id="pCycle" value="28"></div>
+            <div class="field"><label for="pLen">Period length (days)</label><input type="text" id="pLen" value="5"></div>
+          </div>
+          <div class="toolbar" style="margin-top:14px">
+            <button class="btn btn-primary" onclick="savePeriod()">💙 Save Period</button>
+            <button class="btn btn-ghost" onclick="clearPeriodForm()">Clear</button>
+          </div>
+          <p class="note" style="margin-top:14px">This is a simple personal tracker (not medical advice). Predictions are estimates. If anything feels unusual or painful, please talk to a trusted health professional. 🌸</p>
+        </div>
+        <div class="panel">
+          <h2>🗓️ Your Cycle Overview</h2>
+          <div id="periodStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px"></div>
+          <h3 style="margin:0 0 10px;color:#1f2f66">History</h3>
+          <div id="periodList" style="display:grid;gap:10px"></div>
+        </div>
+      </div>
+    </section>
+
     <!-- ABOUT TAB -->
     <section id="tab-about" class="hidden">
       <div class="panel" style="max-width:860px;margin:0 auto;">
@@ -364,6 +399,75 @@ let editingId = null;
 let currentFilter = 'all';
 let jarNotes = [];
 const JAR_KEY='hannah_happiness_jar_v1';
+const PERIOD_KEY='hannah_period_v1';
+let periodData={cycle:28, plen:5, entries:[]};
+const PERIOD_MSGS=[
+  "Hannah, be extra gentle with yourself today. Your body is working hard and you deserve rest, warmth, and kindness. 💙",
+  "It’s okay to slow down today. Get comfy, drink some water, and remember you are loved so much. 🌸",
+  "You’re not being ‘too much’ — your feelings are valid. Wrap yourself in softness and take it easy. 🤍",
+  "Sweet Hannah, you are strong and beautiful even on low-energy days. I’m proud of you. 🌷",
+  "Sending you a warm hug. Rest, snack, and let yourself be cared for today. 🫶",
+  "Bad cramps or tired mood doesn’t make you any less amazing. You’re still wonderful, Hannah. ✨",
+  "Take today one little moment at a time. You deserve comfort and peace. ☕💙",
+  "Your body deserves patience and love. You’re doing great, even just by resting. 🌙"
+];
+function loadPeriod(){ try{ periodData=JSON.parse(localStorage.getItem(PERIOD_KEY)||'null') || periodData; }catch(e){} if(!Array.isArray(periodData.entries)) periodData.entries=[]; }
+function savePeriodData(){ localStorage.setItem(PERIOD_KEY, JSON.stringify(periodData)); }
+function newPeriodMsg(){ document.getElementById('periodMsg').textContent = PERIOD_MSGS[Math.floor(Math.random()*PERIOD_MSGS.length)]; }
+function fmtDate(s){ if(!s) return '—'; const d=new Date(s+'T00:00:00'); return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}); }
+function addDays(s,n){ const d=new Date(s+'T00:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+function daysBetween(a,b){ return Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000); }
+function savePeriod(){
+  const start=document.getElementById('pStart').value;
+  const end=document.getElementById('pEnd').value;
+  const cycle=Math.max(20, Math.min(45, parseInt(document.getElementById('pCycle').value||'28',10)||28));
+  const plen=Math.max(2, Math.min(10, parseInt(document.getElementById('pLen').value||'5',10)||5));
+  if(!start){ showToast('Please choose a start date 🌸'); return; }
+  periodData.cycle=cycle; periodData.plen=plen;
+  const existing=periodData.entries.find(e=>e.start===start);
+  if(existing){ existing.end=end; } else { periodData.entries.push({id:uid(), start, end}); }
+  periodData.entries.sort((a,b)=> (b.start||'').localeCompare(a.start||''));
+  savePeriodData(); renderPeriod(); showToast('Period saved 💙'); burstHearts();
+}
+function deletePeriod(id){ if(!confirm('Delete this period entry?')) return; periodData.entries=periodData.entries.filter(e=>e.id!==id); savePeriodData(); renderPeriod(); }
+function clearPeriodForm(){ document.getElementById('pStart').value=todayStr(); document.getElementById('pEnd').value=''; }
+function isOnPeriod(today, entries, plen){
+  for(const e of entries){
+    const start=e.start; const end=e.end || addDays(start, Math.max(1,plen)-1);
+    if(today>=start && today<=end) return true;
+  }
+  return false;
+}
+function renderPeriod(){
+  loadPeriod();
+  document.getElementById('pCycle').value=periodData.cycle||28;
+  document.getElementById('pLen').value=periodData.plen||5;
+  const entries=periodData.entries||[];
+  const today=todayStr();
+  const last=entries[0];
+  const next=last?addDays(last.start, periodData.cycle||28):null;
+  const fertileStart=last?addDays(last.start, Math.max(0,(periodData.cycle||28)-16)):null;
+  const fertileEnd=last?addDays(last.start, Math.max(0,(periodData.cycle||28)-12)):null;
+  const onPeriod=isOnPeriod(today, entries, periodData.plen||5);
+  const stats=[
+    {l:'Last period', v:last?fmtDate(last.start):'—'},
+    {l:'Next predicted', v:next?fmtDate(next):'—'},
+    {l:'Estimated fertile window', v:(fertileStart?fmtDate(fertileStart)+' - '+fmtDate(fertileEnd):'—')},
+    {l:'Today', v:onPeriod?'🌺 Period day / take it easy':'💙 Not marked as period day'}
+  ];
+  document.getElementById('periodStats').innerHTML=stats.map(s=>`<div style="background:#f7f9ff;border:1px solid #e6ebfb;border-radius:14px;padding:14px"><div style="font-size:12px;color:#6b7280;margin-bottom:6px">${s.l}</div><div style="font-weight:700;color:#24305f;line-height:1.5">${s.v}</div></div>`).join('');
+  const list=document.getElementById('periodList');
+  if(!entries.length){ list.innerHTML='<div class="empty"><div class="big">🌺</div><div>No period entries yet.</div></div>'; }
+  else {
+    list.innerHTML=entries.map(e=>`<div style="background:#fff;border:1px solid #ece7f2;border-radius:14px;padding:14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+      <div><div style="font-weight:700;color:#7a2f58">🌺 ${fmtDate(e.start)}${e.end?' to '+fmtDate(e.end):''}</div><div style="font-size:12px;color:#6b7280;margin-top:4px">${e.end? (daysBetween(e.start,e.end)+1)+' days':'Length not set'}</div></div>
+      <button class="btn btn-danger" style="padding:6px 10px;font-size:12px" onclick="deletePeriod('${e.id}')">Delete</button>
+    </div>`).join('');
+  }
+  const msgEl=document.getElementById('periodMsg');
+  if(onPeriod){ msgEl.textContent = "Hannah, you’re on your period — please be extra kind to yourself today. Rest, drink water, eat something nice, and know you are deeply loved. 💙🌸"; }
+  else { newPeriodMsg(); }
+}
 function loadJar(){ try{ jarNotes=JSON.parse(localStorage.getItem(JAR_KEY)||'[]'); }catch(e){ jarNotes=[]; } if(!Array.isArray(jarNotes)) jarNotes=[];
   if(!jarNotes.length){ jarNotes=[
     {id:uid(), text:'Hannah is loved more than she knows. ??', date:todayStr(), emoji:'??'},
@@ -764,7 +868,7 @@ function updateStats(){
 }
 
 function switchTab(tab, btn){
-  ['journals','write','novels','forher','jar','about'].forEach(t=>{
+  ['journals','write','novels','forher','jar','period','about'].forEach(t=>{
     document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
   });
   document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
@@ -990,6 +1094,7 @@ function init(){
   renderEmojiBar();
   load(); seedIfEmpty(); save();
   loadJar();
+  loadPeriod();
   renderJournals();
   renderNovelLibrary();
   renderGreeting();
@@ -997,6 +1102,8 @@ function init(){
   maybeShowGift();
   renderForHannah();
   renderJar();
+  renderPeriod();
+  document.getElementById('pStart').value=todayStr();
 }
 init();
 </script>
