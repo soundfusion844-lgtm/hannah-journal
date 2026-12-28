@@ -44,6 +44,8 @@
     }
     .nav button:hover{transform:translateY(-1px)}
     .nav button.active{background:var(--royal);color:#fff;box-shadow:0 8px 20px rgba(39,70,184,.25)}
+    .nav button{border:1px solid #e6ebfb}
+    .section-title{font-size:13px;color:#6b7280;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin:4px 0 10px}
     .layout{display:grid;grid-template-columns:340px 1fr;gap:20px}
     @media (max-width:980px){.layout{grid-template-columns:1fr} h1{font-size:32px}}
     .panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
@@ -158,12 +160,12 @@
     </header>
 
     <nav class="nav no-print">
-      <button class="active" data-tab="journals" onclick="switchTab('journals',this)">📓 My Journals</button>
-      <button data-tab="write" onclick="switchTab('write',this)">✍️ Write New</button>
-      <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels & Stories</button>
+      <button class="active" data-tab="journals" onclick="switchTab('journals',this)">🏠 Home</button>
+      <button data-tab="write" onclick="switchTab('write',this)">✍️ Write Journal</button>
       <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
       <button data-tab="jar" onclick="switchTab('jar',this)">🌈 Happiness Jar</button>
       <button data-tab="period" onclick="switchTab('period',this)">🌺 Period Care</button>
+      <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
     </nav>
 
@@ -181,9 +183,19 @@
       </div>
       <div id="greetingBox"></div>
       <div class="wish-card" id="wishCard"></div>
+      <div class="panel" style="margin-bottom:18px">
+        <h2>✨ Quick Actions</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="newEntry()">✍️ Write Journal</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('forher', document.querySelector('[data-tab=\'forher\']'))">💝 Open When...</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('jar', document.querySelector('[data-tab=\'jar\']'))">🌈 Happiness Jar</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('period', document.querySelector('[data-tab=\'period\']'))">🌺 Period Care</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('novels', document.querySelector('[data-tab=\'novels\']'))">📚 Read a Novel</button>
+        </div>
+      </div>
       <div class="layout">
         <div class="panel entry-list-panel">
-          <h2>📚 Your Entries</h2>
+          <h2>📓 My Journals</h2>
           <input class="search" id="searchInput" placeholder="Search your journals..." oninput="renderList()" />
           <div class="journal-filters">
             <button class="pill-btn active" id="filterAll" onclick="setFilter('all')">All</button>
@@ -193,6 +205,7 @@
           <div class="entry-list" id="entryList"></div>
         </div>
         <div class="panel">
+          <h2>📖 Journal Reader</h2>
           <div class="toolbar no-print">
             <button class="btn btn-primary" onclick="newEntry()">✍️ New Entry</button>
             <button class="btn btn-soft" onclick="editCurrent()" id="editBtn">📝 Edit</button>
