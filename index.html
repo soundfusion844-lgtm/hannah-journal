@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hannah's Journal</title>
+  <style>
+    :root{
+      --royal:#2746b8;
+      --royal-deep:#1c2f7a;
+      --royal-soft:#4169e1;
+      --royal-pale:#eef2ff;
+      --gold:#f2c94c;
+      --ink:#1f2540;
+      --muted:#6b7280;
+      --paper:#ffffff;
+      --bg:#f6f7fb;
+      --danger:#dc4c64;
+      --radius:18px;
+      --shadow:0 10px 30px rgba(39,70,184,.12);
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Segoe UI",Georgia,system-ui,-apple-system,sans-serif;background:linear-gradient(180deg,#eef2ff 0%,#f8f9ff 35%,#f6f7fb 100%);color:var(--ink);min-height:100vh}
+    .app{max-width:1200px;margin:0 auto;padding:20px}
+    .hero{
+      background:linear-gradient(135deg,var(--royal-deep),var(--royal) 45%,var(--royal-soft));
+      color:#fff;border-radius:28px;padding:28px 28px 22px;box-shadow:0 18px 40px rgba(28,47,122,.28);position:relative;overflow:hidden;
+    }
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+    .hero:before{width:260px;height:260px;right:-60px;top:-80px}
+    .hero:after{width:160px;height:160px;left:20%;bottom:-70px;background:rgba(255,255,255,.06)}
+    .hero-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;flex-wrap:wrap;position:relative}
+    .badge{display:inline-flex;align-items:center;gap:8px;background:rgba(255,255,255,.14);padding:8px 14px;border-radius:999px;font-size:13px;letter-spacing:.3px;backdrop-filter:blur(4px)}
+    h1{margin:10px 0 6px;font-size:40px;line-height:1.1;font-family:Georgia,"Times New Roman",serif;font-weight:700}
+    .hero p{margin:0;color:rgba(255,255,255,.9);font-size:16px;max-width:700px}
+    .hero-quote{margin-top:18px;font-style:italic;color:#eef2ff;font-size:15px}
+    .stats{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+    .stat{background:rgba(255,255,255,.12);padding:10px 14px;border-radius:14px;min-width:120px}
+    .stat .n{font-size:22px;font-weight:700}.stat .l{font-size:12px;color:rgba(255,255,255,.85)}
+    .nav{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0 16px}
+    .nav button{
+      border:none;background:#fff;color:var(--royal-deep);padding:12px 18px;border-radius:14px;font-size:15px;font-weight:600;cursor:pointer;
+      box-shadow:0 4px 12px rgba(31,37,64,.06);transition:.2s;
+    }
+    .nav button:hover{transform:translateY(-1px)}
+    .nav button.active{background:var(--royal);color:#fff;box-shadow:0 8px 20px rgba(39,70,184,.25)}
+    .layout{display:grid;grid-template-columns:340px 1fr;gap:20px}
+    @media (max-width:980px){.layout{grid-template-columns:1fr} h1{font-size:32px}}
+    .panel{background:var(--paper);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+    .panel h2{margin:0 0 14px;font-size:20px;color:var(--royal-deep);display:flex;align-items:center;gap:10px}
+    .search{width:100%;padding:12px 14px;border:1px solid #dbe3ff;border-radius:12px;font-size:14px;outline:none;background:#fbfcff}
+    .search:focus{border-color:var(--royal-soft);box-shadow:0 0 0 4px rgba(65,105,225,.1)}
+    .entry-list{margin-top:14px;display:flex;flex-direction:column;gap:10px;max-height:62vh;overflow:auto;padding-right:4px}
+    .entry-item{padding:14px;border:1px solid #e8ecfb;border-radius:14px;cursor:pointer;background:#fff;transition:.18s}
+    .entry-item:hover{border-color:#c9d6ff;background:#f8faff}
+    .entry-item.active{border-color:var(--royal-soft);background:#f0f4ff;box-shadow:inset 0 0 0 1px var(--royal-soft)}
+    .entry-item .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+    .entry-item .title{font-weight:700;color:#1f2f66;font-size:15px;line-height:1.3}
+    .entry-item .meta{font-size:12px;color:var(--muted);margin-top:6px}
+    .entry-item .preview{font-size:13px;color:#5b647a;margin-top:8px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+    .pill{font-size:12px;padding:4px 9px;border-radius:999px;background:#eef2ff;color:var(--royal);white-space:nowrap}
+    .empty{padding:28px 16px;text-align:center;color:var(--muted);border:2px dashed #dbe3ff;border-radius:14px;background:#fafbff}
+    .empty .big{font-size:34px;margin-bottom:8px}
+    /* editor/reader */
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+    .btn{
+      border:none;padding:11px 16px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:8px;
+    }
+    .btn-primary{background:var(--royal);color:#fff;box-shadow:0 8px 18px rgba(39,70,184,.22)}
+    .btn-primary:hover{background:var(--royal-deep)}
+    .btn-soft{background:#eef2ff;color:var(--royal-deep)}
+    .btn-soft:hover{background:#e1e8ff}
+    .btn-danger{background:#fff0f3;color:#c0354f;border:1px solid #ffd7df}
+    .btn-ghost{background:#fff;color:#4b5563;border:1px solid #e5e7eb}
+    label{display:block;font-size:13px;font-weight:700;color:#3f4a6b;margin-bottom:6px}
+    input[type="text"], input[type="date"], select, textarea{
+      width:100%;padding:13px 14px;border:1px solid #dbe3ff;border-radius:12px;font-size:15px;font-family:inherit;outline:none;background:#fbfcff;color:var(--ink);
+    }
+    input:focus, select:focus, textarea:focus{border-color:var(--royal-soft);box-shadow:0 0 0 4px rgba(65,105,225,.1)}
+    textarea{min-height:320px;resize:vertical;line-height:1.8;font-size:17px;font-family:Georgia,"Times New Roman",serif}
+    .form-grid{display:grid;grid-template-columns:1fr 180px 170px;gap:14px;margin-bottom:14px}
+    @media (max-width:800px){.form-grid{grid-template-columns:1fr}}
+    .field{margin-bottom:0}
+    .emoji-bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 14px}
+    .emoji-btn{border:1px solid #e3e8fb;background:#fff;border-radius:10px;padding:8px 10px;font-size:20px;cursor:pointer;line-height:1}
+    .emoji-btn:hover{background:#f0f4ff;transform:scale(1.06)}
+    .emoji-btn.selected{background:#e8eeff;border-color:var(--royal-soft);box-shadow:inset 0 0 0 1px var(--royal-soft)}
+    .reader{padding:8px 4px}
+    .reader .r-title{font-family:Georgia,"Times New Roman",serif;font-size:38px;color:#18275f;margin:0 0 8px;line-height:1.2}
+    .reader .r-meta{color:var(--muted);font-size:14px;margin-bottom:22px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+    .reader .r-body{font-family:Georgia,"Times New Roman",serif;font-size:19px;line-height:1.95;color:#2a314f;white-space:pre-wrap}
+    .reader .r-body p{margin:0 0 1em}
+    .divider{height:1px;background:#e8ecfb;margin:18px 0}
+    .note{font-size:13px;color:var(--muted);background:#f7f9ff;padding:12px 14px;border-radius:12px;border:1px solid #e9eeff}
+    /* novels */
+    .novel-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+    .novel-card{background:#fff;border:1px solid #e7ebf8;border-radius:18px;padding:20px;box-shadow:0 6px 16px rgba(31,37,64,.05);cursor:pointer;transition:.2s}
+    .novel-card:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(39,70,184,.12);border-color:#cfd9ff}
+    .novel-cover{height:140px;border-radius:14px;background:linear-gradient(135deg,var(--royal-deep),var(--royal-soft));color:#fff;display:flex;align-items:flex-end;padding:16px;margin-bottom:14px;position:relative;overflow:hidden}
+    .novel-cover .emoji{font-size:38px;position:absolute;right:14px;top:14px;opacity:.95}
+    .novel-cover .c-title{font-family:Georgia,serif;font-size:22px;font-weight:700;line-height:1.2;text-shadow:0 2px 10px rgba(0,0,0,.2)}
+    .novel-card .desc{font-size:14px;color:#5b647a;line-height:1.7;margin:0 0 12px}
+    .novel-card .tag{display:inline-block;font-size:12px;background:#eef2ff;color:var(--royal);padding:5px 10px;border-radius:999px;font-weight:600}
+    .chapter-nav{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 18px}
+    .chapter-nav button{border:1px solid #dbe3ff;background:#f7f9ff;color:var(--royal-deep);padding:9px 12px;border-radius:10px;cursor:pointer;font-weight:600;font-size:13px}
+    .chapter-nav button.active{background:var(--royal);color:#fff;border-color:var(--royal)}
+    .footer-note{text-align:center;color:#7a8298;font-size:13px;padding:22px 10px 6px}
+    .hidden{display:none !important}
+    .toast{position:fixed;bottom:22px;right:22px;background:#1f2f66;color:#fff;padding:14px 18px;border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);transition:.25s;z-index:99;font-weight:600}
+    .toast.show{opacity:1;transform:translateY(0)}
+    @media print{
+      body{background:#fff}.hero,.nav,.no-print,.entry-list-panel,.toolbar,.footer-note,.toast{display:none !important}
+      .layout{grid-template-columns:1fr}.panel{box-shadow:none;padding:0}.reader .r-body{font-size:16px}
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge">💙 A special place just for you</div>
+          <h1>Hannah's Journal</h1>
+          <p>A lovely, calm space for Hannah Njeri to write her thoughts, keep sweet memories, and read beautiful stories. Have a wonderful day, Hannah — you deserve every good thing. 🌷</p>
+          <div class="hero-quote">"Good day, Hannah 💙 May today be soft on your heart, kind to your spirit, and full of beautiful little moments." ✨</div>
+        </div>
+        <div style="text-align:right;position:relative">
+          <div style="font-size:54px;line-height:1">📖🌸</div>
+          <div style="font-size:13px;color:rgba(255,255,255,.85);margin-top:8px" id="todayLabel"></div>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="n" id="statEntries">0</div><div class="l">Journal entries</div></div>
+        <div class="stat"><div class="n" id="statNovels">0</div><div class="l">Stories to read</div></div>
+        <div class="stat"><div class="n" id="statWords">0</div><div class="l">Words written</div></div>
+      </div>
+    </header>
+
+    <nav class="nav no-print">
+      <button class="active" data-tab="journals" onclick="switchTab('journals',this)">📓 My Journals</button>
+      <button data-tab="write" onclick="switchTab('write',this)">✍️ Write New</button>
+      <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels & Stories</button>
+      <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
+    </nav>
+
+    <!-- JOURNALS TAB -->
+    <section id="tab-journals">
+      <div id="greetingBox"></div>
+      <div class="layout">
+        <div class="panel entry-list-panel">
+          <h2>📚 Your Entries</h2>
+          <input class="search" id="searchInput" placeholder="Search your journals..." oninput="renderList()" />
+          <div class="entry-list" id="entryList"></div>
+        </div>
+        <div class="panel">
+          <div class="toolbar no-print">
+            <button class="btn btn-primary" onclick="newEntry()">✍️ New Entry</button>
+            <button class="btn btn-soft" onclick="editCurrent()" id="editBtn">📝 Edit</button>
+            <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+            <button class="btn btn-danger" onclick="deleteCurrent()" id="deleteBtn">🗑️ Delete</button>
+          </div>
+          <div id="readerArea"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- WRITE TAB -->
+    <section id="tab-write" class="hidden">
+      <div class="panel" style="max-width:980px;margin:0 auto;">
+        <h2 id="editorTitle">✍️ Write a New Journal</h2>
+        <p class="note" style="margin-bottom:18px">💡 This is your safe, sweet space. Write freely — your thoughts, your dreams, your day, your prayers. Add emojis to make it yours. 💙</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center">
+          <button class="btn btn-soft" type="button" onclick="showPrompt()">✨ Give me a journal prompt</button>
+          <span id="promptBox" style="display:none;color:#2746b8;font-weight:600;font-size:14px"></span>
+        </div>
+        <div class="form-grid">
+          <div class="field">
+            <label for="jTitle">Title</label>
+            <input type="text" id="jTitle" placeholder="Give your journal a lovely title..." />
+          </div>
+          <div class="field">
+            <label for="jDate">Date</label>
+            <input type="date" id="jDate" />
+          </div>
+          <div class="field">
+            <label for="jMood">Mood</label>
+            <select id="jMood">
+              <option value="😊">😊 Happy</option>
+              <option value="🥰">🥰 Loved</option>
+              <option value="😌">😌 Peaceful</option>
+              <option value="🙏">🙏 Grateful</option>
+              <option value="💪">💪 Strong</option>
+              <option value="🤔">🤔 Thoughtful</option>
+              <option value="😢">😢 Sad</option>
+              <option value="😴">😴 Tired</option>
+              <option value="🌸">🌸 Hopeful</option>
+              <option value="✨">✨ Inspired</option>
+            </select>
+          </div>
+        </div>
+        <label>Add a little emoji sparkle</label>
+        <div class="emoji-bar" id="emojiBar"></div>
+        <div class="field" style="margin-bottom:14px">
+          <label for="jBody">Dear Journal...</label>
+          <textarea id="jBody" placeholder="Write from your heart, Hannah... 💙&#10;&#10;Today I feel...&#10;Something beautiful that happened...&#10;What I'm grateful for..."></textarea>
+        </div>
+        <div class="toolbar">
+          <button class="btn btn-primary" onclick="saveEntry()">💙 Save Journal</button>
+          <button class="btn btn-soft" onclick="insertEmoji('💙')">Add 💙</button>
+          <button class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- NOVELS TAB -->
+    <section id="tab-novels" class="hidden">
+      <div id="novelLibrary">
+        <div class="panel" style="margin-bottom:18px">
+          <h2>📚 Hannah's Reading Corner</h2>
+          <p style="color:var(--muted);margin:0 0 10px;line-height:1.8">Sweet stories to warm your heart. Pick a story, relax, and enjoy. 💙</p>
+          <div class="note">📖 <strong>Real classic included:</strong> “The Angel Over the Right Shoulder” (1852, public domain, Project Gutenberg). More free real novels/stories: <a href="https://www.gutenberg.org/ebooks/subject/1375" target="_blank" style="color:#2746b8;font-weight:700">Short Stories</a> · <a href="https://www.gutenberg.org/ebooks/subject/25" target="_blank" style="color:#2746b8;font-weight:700">Fiction</a> · <a href="https://www.gutenberg.org/ebooks/search/?query=lcc.ps%20love&submit_search=Go%21" target="_blank" style="color:#2746b8;font-weight:700">Romance & Love Stories</a> (free).</div>
+        </div>
+        <div class="novel-grid" id="novelGrid"></div>
+      </div>
+      <div id="novelReader" class="hidden">
+        <div class="panel">
+          <div class="toolbar no-print">
+            <button class="btn btn-soft" onclick="closeNovel()">← Back to Library</button>
+            <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+          </div>
+          <div id="novelContent"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ABOUT TAB -->
+    <section id="tab-about" class="hidden">
+      <div class="panel" style="max-width:860px;margin:0 auto;">
+        <h2>💙 About Hannah's Journal</h2>
+        <div class="reader">
+          <p class="r-body" style="font-size:17px">This little app was made with love for <strong>Hannah Njeri</strong>. 🌸
+
+It’s your personal place to:
+💙 Write journals and keep your memories safe
+✨ Add emojis and moods to every entry
+📚 Read sweet novels and stories whenever you want
+🖨️ Print your favourite pages
+
+<strong>A small note for you, Hannah:</strong>
+You are thoughtful, you are special, and your words matter. Keep writing, keep dreaming, and keep shining. The world is brighter with you in it. 🌷
+
+<em>“She believed she could, and she was right.”</em> 💙</p>
+        </div>
+        <div class="divider"></div>
+        <div class="toolbar">
+          <button class="btn btn-soft" onclick="exportData()">⬇️ Backup My Journals</button>
+          <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup</button>
+          <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
+        </div>
+        <p class="note" style="margin-top:14px">Your journals are saved on this device (in your browser). Use “Backup My Journals” to keep a safe copy.</p>
+      </div>
+    </section>
+
+    <div class="footer-note">Made with 💙 for Hannah Njeri</div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'hannah_journal_v1';
+const EMOJIS = ['💙','🌸','✨','😊','🥰','🙏','🌷','💪','🌈','☀️','🌙','⭐','🦋','🌺','😌','🤍','🎀','📖','☕','🍫'];
+let entries = [];
+let currentId = null;
+let editingId = null;
+
+const NOVELS = [
+  {"id": "novel_real1", "emoji": "📜", "title": "The Angel Over the Right Shoulder", "tag": "Real Classic • Public Domain", "desc": "A real classic story (1852) by Mrs. H. Trusta — a gentle reminder that small, faithful acts of love matter. Sourced from Project Gutenberg (public domain).", "chapters": [{"title": "Part 1 — A Woman’s Work", "text": "There! a woman's work is never done,\" said Mrs. James; \"I thought, for once, I was through; but just look at that lamp, now! it will not burn, and I must go and spend half an hour over it.\"\n\n\"Don't you wish you had never been married?\" said Mr. James, with a good-natured laugh.\n\n\"Yes\"—rose to her lips, but was checked by a glance at the group upon the floor, where her husband was stretched out, and two little urchins with sparkling eyes and glowing cheeks, were climbing and tumbling over him, as if they found in this play the very essence of fun.\n\nShe did say, \"I should like the good, without the evil, if I could have it.\"\n\n\"You have no evils to endure,\" replied her husband.\n\n\"That is just all you gentlemen know about it. What would you think, if you could not get an uninterrupted half hour to yourself, from morning till night? I believe you would give up trying to do anything.\"\n\n\"There is no need of that; all you want, is system. If you arranged your work systematically, you would find that you could command your time.\"\n\n\"Well,\" was the reply, \"all I wish is, that you could just follow me around for one day, and see what I have to do. If you could reduce it all to system, I think you would show yourself a genius.\"\n\nWhen the lamp was trimmed, the conversation was resumed. Mr. James had employed the \"half hour,\" in meditating on this subject.\n\n\"Wife,\" said he, as she came in, \"I have a plan to propose to you, and I wish you to promise me beforehand, that you will accede to it. It is to be an experiment, I acknowledge, but I wish it to have a fair trial. Now to please me, will you promise?\"\n\nMrs. James hesitated. She felt almost sure that his plan would be quite impracticable, for what does a man know of a woman's work? yet she promised.\n\n\"Now I wish you,\" said he, \"to set apart two hours of every day for your own private use. Make a point of going to your room and locking yourself in; and also make up your mind to let the work which is not done, go undone, if it must. Spend this time on just those things which will be most profitable to yourself. I shall bind you to your promise for one month—then, if it has proved a total failure, we will devise something else.\"\n\n\"When shall I begin?\"\n\n\"To-morrow.\"\n\nThe morrow came. Mrs. James had chosen the two hours before dinner as being, on the whole, the most convenient and the least liable to interruption. They dined at one o'clock. She wished to finish her morning work, get dressed for the day, and enter her room at eleven.\n\nHearty as were her efforts to accomplish this, the hour of eleven found her with her work but half done; yet, true to her promise, she left all, retired to her room and locked the door.\n\nWith some interest and hope, she immediately marked out a course of reading and study, for these two precious hours; then, arranging her table, her books, pen and paper, she commenced a schedule of her work with much enthusiasm. Scarcely had she dipped her pen in ink, when she heard the tramping of little feet along the hall, and then a pounding at her door.\n\n\"Mamma! mamma! I cannot find my mittens, and Hannah is going to slide without me.\"\n\n\"Go to Amy, my dear; mamma is busy.\"\n\n\"So Amy busy too; she say she can't leave baby.\"\n\nThe child began to cry, still standing close to the fastened door. Mrs. James knew the easiest, and indeed the only way of settling the trouble, was to go herself and hunt up the missing mittens. Then a parley must be held with Frank, to induce him to wait for his sister, and the child's tears must be dried, and little hearts must be all set right before the children went out to play; and so favorable an opportunity must not be suffered to slip, without impressing on young minds the importance of having a \"place for everything and everything in its place;\" this took time; and when Mrs. James returned to her study, her watch told her that half her portion had gone. Quietly resuming her work, she was endeavoring to mend her broken train of thought, when heavier steps were heard in the hall, and the fastened door was once more besieged. Now, Mr. James must be admitted.\n\n\"Mary,\" said he, \"cannot you come and sew a string on for me? I do believe there is not a bosom in my drawer in order, and I am in a great hurry. I ought to have been down town an hour ago.\"\n\nThe schedule was thrown aside, the workbasket taken, and Mrs. James followed him. She soon sewed on the tape, but then a button needed fastening—and at last a rip in his glove, was to be mended. As Mrs. James stitched away on the glove, a smile lurked in the corners of her mouth, which her husband observed.\n\n\"What are you laughing at?\" asked he.\n\n\"To think how famously your plan works.\"\n\n\"I declare!\" said he, \"is this your study hour? I am sorry, but what can a man do? He cannot go down town without a shirt bosom!\"\n\n\"Certainly not,\" said his wife, quietly.\n\nWhen her liege lord was fairly equipped and off, Mrs. James returned to her room. A half an hour yet remained to her, and of this she determined to make the most. But scarcely had she resumed her pen, when there was another disturbance in the entry. Amy had returned from walking out with the baby, and she entered the nursery with him, that she might get him to sleep. Now it happened that the only room in the house which Mrs. James could have to herself with a fire, was the one adjoining the nursery. She had become so accustomed to the ordinary noise of the children, that it did not disturb her; but the very extraordinary noise which master Charley sometimes felt called upon to make, when he was fairly on his back in the cradle, did disturb the unity of her thoughts. The words which she was reading rose and fell with the screams and lulls of the child, and she felt obliged to close her book, until the storm was over. When quiet was restored in the cradle, the children came in from sliding, crying with cold fingers—and just as she was going to them, the dinner-bell rang.\n\n\"How did your new plan work this morning?\" inquired Mr. James.\n\n\"Famously,\" was the reply, \"I read about seventy pages of German, and as many more in French.\"\n\n\"I am sure I did not hinder you long.\"\n\n\"No—yours was only one of a dozen interruptions.\"\n\n\"O, well! you must not get discouraged. Nothing succeeds well the first time. Persist in your arrangement, and by and by the family will learn that if they want anything of you, they must wait until after dinner.\"\n\n\"But what can a man do?\" replied his wife; \"he cannot go down town without a shirt-bosom.\"\n\n\"I was in a bad case,\" replied Mr. James, \"it may not happen again. I am anxious to have you try the month out faithfully, and then we will see what has come of it."}, {"title": "Part 2 — The Trial", "text": "The second day of trial was a stormy one. As the morning was dark, Bridget over-slept, and consequently breakfast was too late by an hour. This lost hour Mrs. James could not recover. When the clock struck eleven, she seemed but to have commenced her morning's work, so much remained to be done. With mind disturbed and spirits depressed, she left her household matters \"in the suds,\" as they were, and punctually retired to her study. She soon found, however, that she could not fix her attention upon any intellectual pursuit. Neglected duties haunted her, like ghosts around the guilty conscience. Perceiving that she was doing nothing with her books, and not wishing to lose the morning wholly, she commenced writing a letter. Bridget interrupted her before she had proceeded far on the first page.\n\n\"What, ma'am, shall we have for dinner? No marketing ha'n't come.\"\n\n\"Have some steaks, then.\"\n\n\"We ha'n't got none, ma'am.\"\n\n\"I will send out for some, directly.\"\n\nNow there was no one to send but Amy, and Mrs. James knew it. With a sigh, she put down her letter and went into the nursery.\n\n\"Amy, Mr. James has forgotten our marketing. I should like to have you run over to the provision store, and order some beef-steaks. I will stay with the baby.\"\n\nAmy was not much pleased to be sent out on this errand. She remarked, that \"she must change her dress first.\"\n\n\"Be as quick as possible,\" said Mrs. James, \"for I am particularly engaged at this hour.\"\n\nAmy neither obeyed, nor disobeyed, but managed to take her own time, without any very deliberate intention to do so. Mrs. James, hoping to get along with a sentence or two, took her German book into the nursery. But this arrangement was not to master Charley's mind. A fig did he care for German, but \"the kitties,\" he must have, whether or no—and kitties he would find in that particular book—so he turned its leaves over in great haste. Half of the time on the second day of trial had gone, when Amy returned and Mrs. James with a sigh, left her nursery. Before one o'clock, she was twice called into the kitchen to superintend some important dinner arrangement, and thus it turned out that she did not finish one page of her letter.\n\nOn the third morning the sun shone, and Mrs. James rose early, made every provision which she deemed necessary for dinner, and for the comfort of her family; and then, elated by her success, in good spirits, and with good courage, she entered her study precisely at eleven o'clock, and locked her door. Her books were opened, and the challenge given to a hard German lesson. Scarcely had she made the first onset, when the door-bell was heard to ring, and soon Bridget coming nearer and nearer—then tapping at the door.\n\n\"Somebodies wants to see you in the parlor, ma'am.\"\n\n\"Tell them I am engaged, Bridget.\"\n\n\"I told 'em you were to-home, ma'am, and they sent up their names, but I ha'n't got 'em, jist.\"\n\nThere was no help for it—Mrs. James must go down to receive her callers. She had to smile when she felt little like it—to be sociable when her thoughts were busy with her task. Her friends made a long call—they had nothing else to do with their time, and when they went, others came. In very unsatisfactory chit-chat, her morning slipped away.\n\nOn the next day, Mr. James invited company to tea, and her morning was devoted to preparing for it; she did not enter her study. On the day following, a sick-head-ache confined her to her bed, and on Saturday the care of the baby devolved upon her, as Amy had extra work to do. Thus passed the first week.\n\nTrue to her promise, Mrs. James patiently persevered for a month, in her efforts to secure for herself this little fragment of her broken time, but with what success, the first week's history can tell. With its close, closed the month of December."}, {"title": "Part 3 — The Angel’s Record", "text": "On the last day of the old year, she was so much occupied in her preparations for the morrow's festival, that the last hour of the day was approaching, before she made her good night's call in the nursery. She first went to the crib and looked at the baby. There he lay in his innocence and beauty, fast asleep. She softly stroked his golden hair—she kissed gently his rosy cheek—she pressed the little dimpled hand in hers, and then, carefully drawing the coverlet over it, tucked it in, and stealing yet another kiss—she left him to his peaceful dreams and sat down on her daughter's bed. She also slept sweetly, with her dolly hugged to her bosom. At this her mother smiled, but soon grave thoughts entered her mind, and these deepened into sad ones. She thought of her disappointment and the failure of her plans. To her, not only the past month but the whole past year, seemed to have been one of fruitless effort—all broken and disjointed—even her hours of religious duty had been encroached upon, and disturbed. She had accomplished nothing, that she could see, but to keep her house and family in order, and even this, to her saddened mind, seemed to have been but indifferently done. She was conscious of yearnings for a more earnest life than this. Unsatisfied longings for something which she had not attained, often clouded what, otherwise, would have been a bright day to her; and yet the causes of these feelings seemed to lie in a dim and misty region, which her eye could not penetrate.\n\nWhat then did she need? To see some results from her life's work? To know that a golden cord bound her life-threads together into unity of purpose—notwithstanding they seemed, so often, single and broken?\n\nShe was quite sure that she felt no desire to shrink from duty, however humble, but she sighed for some comforting assurance of what was duty. Her employments, conflicting as they did with her tastes, seemed to her frivolous and useless. It seemed to her that there was some better way of living, which she, from deficiency in energy of character, or of principle, had failed to discover. As she leaned over her child, her tears fell fast upon its young brow.\n\nMost earnestly did she wish, that she could shield that child from the disappointments and mistakes and self-reproach from which the mother was then suffering; that the little one might take up life where she could give it to her—all mended by her own experience. It would have been a comfort to have felt, that in fighting the battle, she had fought for both; yet she knew that so it could not be—that for ourselves must we all learn what are those things which \"make for our peace.\"\n\nThe tears were in her eyes, as she gave the good-night to her sleeping daughter—then with soft steps she entered an adjoining room, and there fairly kissed out the old year on another chubby cheek, which nestled among the pillows. At length she sought her own rest.\n\nSoon she found herself in a singular place. She was traversing a vast plain. No trees were visible, save those which skirted the distant horizon, and on their broad tops rested wreaths of golden clouds. Before her was a female, who was journeying towards that region of light. Little children were about her, now in her arms, now running by her side, and as they travelled, she occupied herself in caring for them. She taught them how to place their little feet—she gave them timely warnings of the pit-falls—she gently lifted them over the stumbling-blocks. When they were weary, she soothed them by singing of that brighter land, which she kept ever in view, and towards which she seemed hastening with her little flock. But what was most remarkable was, that, all unknown to her, she was constantly watched by two angels, who reposed on two golden clouds which floated above her. Before each was a golden book, and a pen of gold. One angel, with mild and loving eyes, peered constantly over her right shoulder—another kept as strict watch over her left. Not a deed, not a word, not a look, escaped their notice. When a good deed, word, look, went from her, the angel over the right shoulder with a glad smile, wrote it down in his book; when an evil, however trivial, the angel over the left shoulder recorded it in his book—then with sorrowful eyes followed the pilgrim until he observed penitence for the wrong, upon which he dropped a tear on the record, and blotted it out, and both angels rejoiced.\n\nTo the looker-on, it seemed that the traveller did nothing which was worthy of such careful record. Sometimes she did but bathe the weary feet of her little children, but the angel over the right shoulder—wrote it down. Sometimes she did but patiently wait to lure back a little truant who had turned his face away from the distant light, but the angel over the right shoulder—wrote it down. Sometimes she did but soothe an angry feeling or raise a drooping eye-lid, or kiss away a little grief; but the angel over the right shoulder—wrote it down.\n\nSometimes, her eye was fixed so intently on that golden horizon, and she became so eager to make progress thither, that the little ones, missing her care, did languish or stray. Then it was that the angel over the left shoulder, lifted his golden pen, and made the entry, and followed her with sorrowful eyes, until he could blot it out. Sometimes she seemed to advance rapidly, but in her haste the little ones had fallen back, and it was the sorrowing angel who recorded her progress. Sometimes so intent was she to gird up her loins and have her lamp trimmed and burning, that the little children wandered away quite into forbidden paths, and it was the angel over the left shoulder who recorded her diligence.\n\nNow the observer as she looked, felt that this was a faithful and true record, and was to be kept to that journey's end. The strong clasps of gold on those golden books, also impressed her with the conviction that, when they were closed, it would only be for a future opening.\n\nHer sympathies were warmly enlisted for the gentle traveller, and with a beating heart she quickened her steps that she might overtake her. She wished to tell her of the angels keeping watch above her—to entreat her to be faithful and patient to the end—for her life's work was all written down—every item of it—and the results would be known when those golden books should be unclasped. She wished to beg of her to think no duty trivial which must be done, for over her right shoulder and over her left were recording angels, who would surely take note of all!\n\nEager to warn the traveller of what she had seen, she touched her. The traveller turned, and she recognized or seemed to recognize herself. Startled and alarmed she awoke in tears. The gray light of morning struggled through the half-open shutter, the door was ajar and merry faces were peeping in.\n\n\"Wish you a happy new year, mamma,\"—\"Wish you a Happy new Year\"—\"a happy noo ear.\"\n\nShe returned the merry greeting most heartily. It seemed to her as if she had entered upon a new existence. She had found her way through the thicket in which she had been entangled, and a light was now about her path. The Angel over the Right Shoulder whom she had seen in her dream, would bind up in his golden book her life's work, if it were but well done. He required of her no great deeds, but faithfulness and patience to the end of the race which was set before her. Now she could see plainly enough, that though it was right and important for her to cultivate her own mind and heart, it was equally right and equally important, to meet and perform faithfully all those little household cares and duties on which the comfort and virtue of her family depended; for into these things the angels carefully looked—and these duties and cares acquired a dignity from the strokes of that golden pen—they could not be neglected without danger.\n\nSad thoughts and sadder misgivings—undefined yearnings and ungratified longings seemed to have taken their flight with the Old Year, and it was with fresh resolution and cheerful hope, and a happy heart, she welcomed the Glad New Year. The Angel over the Right Shoulder would go with her, and if she were found faithful, would strengthen and comfort her to its close."}]},
+  {
+    id:'novel1',
+    emoji:'🌸',
+    title:'The Little Blue Notebook',
+    tag:'Sweet & Inspiring',
+    desc:'A heartwarming story about a girl who discovers that her small words can change her world.',
+    chapters:[
+      {title:'Chapter 1 — The Gift', text:`Hannah had always loved quiet mornings. The kind where sunlight slipped through the curtains like a gentle promise and the world felt soft enough to hold.
+
+On her twenty-first birthday, her grandmother placed a small blue notebook in her hands. It was the colour of a calm sky just before evening, wrapped with a silver ribbon.
+
+"For your thoughts," her grandmother said, smiling. "The beautiful ones, the messy ones, and the ones you are afraid to say out loud."
+
+Hannah laughed softly. "Grandma, my thoughts are not that special."
+
+Her grandmother held her hand. "My dear, the moment you write them down, they become a part of your story. And your story matters."
+
+That night, Hannah opened the notebook. The first page was empty, white, and waiting. She held her pen for a long time, then wrote just one line:
+
+"Today, I want to learn how to believe in myself."
+
+She didn't know it yet, but that small sentence was the beginning of something beautiful. 💙`},
+      {title:'Chapter 2 — The Hard Days', text:`The weeks that followed were not easy. Work was tiring, plans kept changing, and some days Hannah felt invisible in a noisy world.
+
+But every evening, she returned to the little blue notebook.
+
+Some days she wrote happy things:
+"Today the sky was so pretty. ☀️"
+"The tea tasted perfect. ☕"
+"Mum called and made me laugh. 😊"
+
+Some days she wrote honest things:
+"I feel tired today."
+"I wish I was more confident."
+"I don't know what I'm doing, but I'm trying."
+
+Slowly, the notebook became her safe place. It never judged her. It never rushed her. It simply listened.
+
+One rainy afternoon, Hannah read her old pages and noticed something. Even on the hard days, she had kept going. Even when she felt small, she had still shown up.
+
+A warm feeling filled her chest. Maybe she was stronger than she thought. 🌷`},
+      {title:'Chapter 3 — The Bloom', text:`Months later, Hannah's grandmother visited again. She noticed the blue notebook on the table, now thicker with folded corners and filled pages.
+
+"You've been writing," Grandma said.
+
+Hannah nodded. "Every day. Even when it's just one sentence."
+
+Grandma opened the notebook gently and read the first line Hannah had ever written: "Today, I want to learn how to believe in myself."
+
+Then she flipped to the newest page.
+
+Hannah had written:
+"I am learning. I am growing. I am proud of the woman I am becoming. ✨"
+
+Grandma's eyes glistened. "You see? Your words were special all along."
+
+Hannah smiled, and this time she believed it.
+
+That evening she wrote one more line in her little blue notebook:
+
+"My story is still being written, and it is beautiful." 💙🌸
+
+And it was.`}
+    ]
+  },
+  {
+    id:'novel2',
+    emoji:'☕',
+    title:'The Café by the Corner',
+    tag:'Romance & Warmth',
+    desc:'A sweet love story that begins with rainy weather, a cup of tea, and a smile.',
+    chapters:[
+      {title:'Chapter 1 — Rainy Tuesday', text:`The rain came suddenly, the kind that sends everyone running for shelter. Hannah ducked into the nearest café, laughing as she shook raindrops from her sleeves.
+
+The café was small and warm, smelling of cinnamon and fresh coffee. Soft music played in the background, and fairy lights hung by the window like tiny stars.
+
+"Bad timing for rain," someone said.
+
+Hannah turned and saw a young man holding two cups of tea, looking just as soaked as she was.
+
+"The worst," she said. "Or maybe the best. I found this place."
+
+He smiled. "Then the rain did something right."
+
+His name was Daniel. He offered her the extra cup of tea — chamomile, her favourite. They sat by the window and watched the rain paint the city in silver lines.
+
+It was supposed to be a five-minute wait.
+
+It became an hour. ☕💙`},
+      {title:'Chapter 2 — Little Things', text:`After that day, Hannah kept finding herself at the same café.
+
+Sometimes Daniel was there, reading a book or sketching in a notebook. Sometimes he wasn't. But every time he was, the place felt warmer.
+
+They talked about everything — favourite songs, childhood memories, big dreams, and silly fears.
+
+Daniel noticed little things. He remembered that Hannah liked her tea with honey, not sugar. He noticed when she was quiet and asked, gently, "Are you okay?"
+
+Hannah noticed little things too. The way Daniel laughed with his whole face. The way he listened like her words truly mattered.
+
+One evening, as they walked outside, the sunset turned the sky gold and royal blue.
+
+"This is my favourite colour," Hannah said, looking up.
+
+Daniel smiled. "It suits you. Calm, beautiful, and impossible to forget."
+
+Hannah looked away, but her heart was smiling. 🌸`},
+      {title:'Chapter 3 — The Sweet Beginning', text:`On a sunny Saturday, Daniel arrived at the café with a small gift bag.
+
+"For me?" Hannah asked.
+
+"Open it."
+
+Inside was a journal — royal blue, with tiny golden stars on the cover.
+
+"So you can keep writing your beautiful thoughts," he said.
+
+Hannah's eyes softened. "How did you know I love journals?"
+
+"You told me," he said. "I listen."
+
+In that moment, Hannah realised love didn't always arrive loudly. Sometimes it came quietly — in remembered details, warm tea, rainy days, and royal blue journals.
+
+She opened the first page and wrote:
+
+"Today I learned that the sweetest love feels like home." 💙✨
+
+And when she looked up, Daniel was still smiling at her, like she was his favourite story.`}
+    ]
+  },
+  {
+    id:'novel3',
+    emoji:'🌙',
+    title:'Letters to My Future Self',
+    tag:'Hope & Healing',
+    desc:'A gentle story about patience, self-love, and becoming the woman you dream of.',
+    chapters:[
+      {title:'Chapter 1 — Dear Me', text:`Hannah started writing letters to her future self on a night when sleep wouldn't come.
+
+The room was quiet, but her mind was loud with questions. Am I doing enough? Am I late? Am I becoming who I'm meant to be?
+
+She picked up her pen and wrote:
+
+"Dear Future Hannah,
+I hope you are happy. I hope you are proud of us. Right now, I am trying my best."
+
+She folded the page and tucked it inside her drawer.
+
+It felt strange, but also comforting — like sending a hug forward in time. 🌙`},
+      {title:'Chapter 2 — The Waiting', text:`Life didn't change overnight. There were still slow days and confusing days.
+
+But Hannah kept writing letters.
+
+"Dear Future Hannah, today I was brave even though I was scared."
+"Dear Future Hannah, I rested today and that counts too."
+"Dear Future Hannah, I am learning to be kind to myself."
+
+One day she found an old letter she had forgotten. She read it and smiled through tears.
+
+She had once prayed for the peace she now had. She had once wished for the confidence she was now building.
+
+She realised growth was happening quietly, all along.
+
+Like flowers blooming at night — unseen, but real. 🌷`},
+      {title:'Chapter 3 — You Made It', text:`A year later, Hannah opened her drawer and read all her letters.
+
+She saw the worries, the prayers, the hopes, and the courage hidden between every line.
+
+Then she wrote one last letter:
+
+"Dear Future Hannah,
+We made it through so much. Thank you for not giving up on us. I am proud of you. I love you. Keep going."
+
+She sealed it with a small heart and a blue sticker. 💙
+
+Outside, the moon was bright and gentle.
+
+Hannah breathed in deeply and felt something beautiful settle in her heart: peace.
+
+She didn't need to have everything figured out.
+
+She was already becoming.
+
+And that was enough. ✨`}
+    ]
+  }
+];
+
+
+function getGreeting(){
+  const h=new Date().getHours();
+  const name='Hannah';
+  if(h<12) return {emoji:'🌅', title:`Good morning, ${name}!`, msg:"Wishing you a beautiful morning filled with peace, smiles, and fresh hope. May your day be gentle and kind to you. 💙"};
+  if(h<17) return {emoji:'☀️', title:`Good afternoon, ${name}!`, msg:"Hope your day is going beautifully. Take a deep breath, smile, and remember how amazing you are. 🌸"};
+  return {emoji:'🌙', title:`Good evening, ${name}!`, msg:"Wishing you a calm and lovely evening. May your heart be light and your night be peaceful. ✨"};
+}
+function renderGreeting(){
+  const g=getGreeting();
+  const d=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('greetingBox').innerHTML = `
+    <div style="background:linear-gradient(135deg,#eef2ff,#f7f8ff);border:1px solid #dbe3ff;border-radius:18px;padding:20px 22px;margin-bottom:18px;display:flex;gap:16px;align-items:flex-start">
+      <div style="font-size:42px;line-height:1">${g.emoji}</div>
+      <div>
+        <div style="font-size:24px;font-weight:700;color:#1f2f66;font-family:Georgia,serif;margin-bottom:4px">${g.title}</div>
+        <div style="color:#4b5675;line-height:1.75;font-size:15px">${g.msg}</div>
+        <div style="margin-top:8px;font-size:13px;color:#6b7280">📅 ${d}</div>
+      </div>
+    </div>`;
+}
+const PROMPTS = [
+  "What made you smile today? 😊",
+  "Three things I’m grateful for today... 🙏",
+  "A moment I want to remember forever... 🌸",
+  "How am I really feeling right now? 💙",
+  "Something I’m proud of myself for... ✨",
+  "A dream I’m working toward... 🌈",
+  "Someone who made my day better... 🥰",
+  "What I need to hear today is... 💌",
+  "A small win from this week... 💪",
+  "Dear future me... 🌙"
+];
+function showPrompt(){
+  const p=PROMPTS[Math.floor(Math.random()*PROMPTS.length)];
+  const el=document.getElementById('promptBox');
+  el.textContent = '💡 Prompt: ' + p;
+  el.style.display='block';
+  const ta=document.getElementById('jBody');
+  if(ta && !ta.value.trim()){ ta.value = p + "\n\n"; ta.focus(); }
+}
+function showToast(msg){
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2200);
+}
+function uid(){ return 'j_' + Date.now() + '_' + Math.random().toString(36).slice(2,8); }
+function todayStr(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function niceDate(s){
+  if(!s) return '';
+  const d=new Date(s+'T00:00:00');
+  if(isNaN(d)) return s;
+  return d.toLocaleDateString('en-GB',{weekday:'short', day:'2-digit', month:'long', year:'numeric'});
+}
+function escapeHtml(s){ return String(s||'').replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function load(){
+  try{ entries = JSON.parse(localStorage.getItem(STORAGE_KEY)||'[]'); }catch(e){ entries=[]; }
+  if(!Array.isArray(entries)) entries=[];
+}
+function save(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); updateStats(); }
+
+function seedIfEmpty(){
+  if(entries.length) return;
+  entries=[{
+    id:uid(),
+    title:'A Beautiful Beginning 💙',
+    date:todayStr(),
+    mood:'🌸',
+    body:`Dear Journal,\n\nThis is my first page, and it feels special. ✨\n\nToday I’m grateful for:\n🌸 A new day\n💙 The people who love me\n☕ Small moments of peace\n\nI want to keep writing, keep growing, and keep believing in myself. My story matters, and this is just the beginning.\n\nWith love,\nHannah 💙`,
+    createdAt:new Date().toISOString(),
+    updatedAt:new Date().toISOString()
+  }];
+  save();
+}
+
+function updateStats(){
+  document.getElementById('statEntries').textContent = entries.length;
+  document.getElementById('statNovels').textContent = NOVELS.length;
+  const words = entries.reduce((n,e)=>n + (String(e.body||'').trim().match(/\S+/g)||[]).length, 0);
+  document.getElementById('statWords').textContent = words.toLocaleString();
+}
+
+function switchTab(tab, btn){
+  ['journals','write','novels','about'].forEach(t=>{
+    document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
+  });
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  if(tab==='journals') renderJournals();
+  if(tab==='novels') renderNovelLibrary();
+  if(tab==='write' && !editingId) prepareNewForm();
+}
+
+function renderList(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase().trim();
+  const list=document.getElementById('entryList');
+  const filtered=entries
+    .slice()
+    .sort((a,b)=>(b.date||'').localeCompare(a.date||'') || (b.updatedAt||'').localeCompare(a.updatedAt||''))
+    .filter(e=>!q || (e.title||'').toLowerCase().includes(q) || (e.body||'').toLowerCase().includes(q) || (e.mood||'').includes(q));
+  if(!filtered.length){
+    list.innerHTML=`<div class="empty"><div class="big">📓</div><div><strong>No journals yet</strong></div><div style="margin-top:6px">Start writing something beautiful.</div></div>`;
+    return;
+  }
+  list.innerHTML=filtered.map(e=>`
+    <div class="entry-item ${e.id===currentId?'active':''}" onclick="openEntry('${e.id}')">
+      <div class="top">
+        <div class="title">${escapeHtml(e.mood||'💙')} ${escapeHtml(e.title||'Untitled')}</div>
+        <span class="pill">${escapeHtml((e.date||'').slice(0,10))}</span>
+      </div>
+      <div class="meta">${escapeHtml(niceDate(e.date))}</div>
+      <div class="preview">${escapeHtml(e.body||'')}</div>
+    </div>`).join('');
+}
+
+function openEntry(id){
+  currentId=id;
+  const e=entries.find(x=>x.id===id);
+  const area=document.getElementById('readerArea');
+  if(!e){ area.innerHTML=`<div class="empty"><div class="big">💙</div><div>Select a journal to read.</div></div>`; return; }
+  area.innerHTML=`
+    <div class="reader">
+      <div class="r-title">${escapeHtml(e.mood||'💙')} ${escapeHtml(e.title||'Untitled')}</div>
+      <div class="r-meta">
+        <span>📅 ${escapeHtml(niceDate(e.date))}</span>
+        <span>🕊️ Mood: ${escapeHtml(e.mood||'')}</span>
+        <span>📝 ${(String(e.body||'').trim().match(/\S+/g)||[]).length} words</span>
+      </div>
+      <div class="r-body">${escapeHtml(e.body||'')}</div>
+    </div>`;
+  renderList();
+}
+
+function renderJournals(){
+  renderList();
+  if(currentId && entries.find(e=>e.id===currentId)) openEntry(currentId);
+  else if(entries.length) openEntry(entries.slice().sort((a,b)=>(b.date||'').localeCompare(a.date||''))[0].id);
+  else document.getElementById('readerArea').innerHTML=`<div class="empty"><div class="big">🌸</div><div><strong>Welcome, Hannah 💙</strong></div><div style="margin-top:8px">Your journal is ready. Click “New Entry” to write your first beautiful thought.</div></div>`;
+}
+
+function newEntry(){
+  editingId=null;
+  prepareNewForm();
+  switchTab('write', document.querySelector('.nav button[data-tab="write"]'));
+}
+function prepareNewForm(){
+  document.getElementById('editorTitle').textContent = editingId ? '📝 Edit Journal' : '✍️ Write a New Journal';
+  if(!editingId){
+    document.getElementById('jTitle').value='';
+    document.getElementById('jDate').value=todayStr();
+    document.getElementById('jMood').value='😊';
+    document.getElementById('jBody').value='';
+  }
+  renderEmojiBar();
+}
+function renderEmojiBar(selected){
+  const bar=document.getElementById('emojiBar');
+  bar.innerHTML = EMOJIS.map(em=>`<button type="button" class="emoji-btn ${selected===em?'selected':''}" onclick="pickEmoji('${em}')">${em}</button>`).join('');
+}
+function pickEmoji(em){
+  // insert at cursor
+  const ta=document.getElementById('jBody');
+  const start=ta.selectionStart, end=ta.selectionEnd;
+  const v=ta.value;
+  ta.value = v.slice(0,start) + em + v.slice(end);
+  ta.focus();
+  ta.selectionStart = ta.selectionEnd = start + em.length;
+  // also set mood if it's a face/heart
+  const moodSel=document.getElementById('jMood');
+  for(const opt of moodSel.options){ if(opt.value===em){ moodSel.value=em; break; } }
+  renderEmojiBar(em);
+}
+function insertEmoji(em){ pickEmoji(em); }
+
+function saveEntry(){
+  const title=document.getElementById('jTitle').value.trim() || 'My Journal';
+  const date=document.getElementById('jDate').value || todayStr();
+  const mood=document.getElementById('jMood').value || '💙';
+  const body=document.getElementById('jBody').value.trim();
+  if(!body){ showToast('Please write something first 💙'); return; }
+  if(editingId){
+    const e=entries.find(x=>x.id===editingId);
+    if(e){ e.title=title; e.date=date; e.mood=mood; e.body=body; e.updatedAt=new Date().toISOString(); currentId=e.id; }
+    showToast('Journal updated 💙');
+  } else {
+    const e={id:uid(), title, date, mood, body, createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
+    entries.push(e); currentId=e.id;
+    showToast('Journal saved beautifully 💙');
+  }
+  editingId=null;
+  save();
+  switchTab('journals', document.querySelector('.nav button[data-tab="journals"]'));
+}
+function cancelEdit(){
+  editingId=null;
+  switchTab('journals', document.querySelector('.nav button[data-tab="journals"]'));
+}
+function editCurrent(){
+  const e=entries.find(x=>x.id===currentId);
+  if(!e){ showToast('Open a journal first'); return; }
+  editingId=e.id;
+  switchTab('write', document.querySelector('.nav button[data-tab="write"]'));
+  document.getElementById('editorTitle').textContent='📝 Edit Journal';
+  document.getElementById('jTitle').value=e.title||'';
+  document.getElementById('jDate').value=e.date||todayStr();
+  document.getElementById('jMood').value=e.mood||'😊';
+  document.getElementById('jBody').value=e.body||'';
+  renderEmojiBar(e.mood);
+}
+function deleteCurrent(){
+  const e=entries.find(x=>x.id===currentId);
+  if(!e){ showToast('No journal selected'); return; }
+  if(!confirm('Delete this journal entry? This cannot be undone.')) return;
+  entries = entries.filter(x=>x.id!==currentId);
+  currentId = null;
+  save();
+  renderJournals();
+  showToast('Journal deleted');
+}
+
+/* Novels */
+function renderNovelLibrary(){
+  document.getElementById('novelLibrary').classList.remove('hidden');
+  document.getElementById('novelReader').classList.add('hidden');
+  const grid=document.getElementById('novelGrid');
+  grid.innerHTML = NOVELS.map(n=>`
+    <div class="novel-card" onclick="openNovel('${n.id}')">
+      <div class="novel-cover">
+        <div class="emoji">${n.emoji}</div>
+        <div class="c-title">${escapeHtml(n.title)}</div>
+      </div>
+      <p class="desc">${escapeHtml(n.desc)}</p>
+      <span class="tag">${escapeHtml(n.tag)}</span>
+    </div>`).join('');
+}
+function openNovel(id, chapterIndex=0){
+  const n=NOVELS.find(x=>x.id===id); if(!n) return;
+  document.getElementById('novelLibrary').classList.add('hidden');
+  document.getElementById('novelReader').classList.remove('hidden');
+  renderChapter(n, chapterIndex);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function renderChapter(n, idx){
+  const ch=n.chapters[idx];
+  const nav = n.chapters.map((c,i)=>`<button class="${i===idx?'active':''}" onclick="openNovel('${n.id}',${i})">${escapeHtml(c.title.replace(/^Chapter \d+ — /,''))}</button>`).join('');
+  document.getElementById('novelContent').innerHTML = `
+    <div class="reader">
+      <div style="font-size:42px;margin-bottom:6px">${n.emoji}</div>
+      <div class="r-title" style="font-size:34px">${escapeHtml(n.title)}</div>
+      <div class="r-meta"><span class="pill">${escapeHtml(n.tag)}</span><span>📖 ${n.chapters.length} chapters</span></div>
+      <div class="chapter-nav">${nav}</div>
+      <div class="divider"></div>
+      <h3 style="font-family:Georgia,serif;font-size:28px;color:#22306a;margin:0 0 18px">${escapeHtml(ch.title)}</h3>
+      <div class="r-body">${escapeHtml(ch.text)}</div>
+      <div class="divider"></div>
+      <div class="toolbar no-print">
+        ${idx>0?`<button class="btn btn-soft" onclick="openNovel('${n.id}',${idx-1})">← Previous</button>`:''}
+        ${idx<n.chapters.length-1?`<button class="btn btn-primary" onclick="openNovel('${n.id}',${idx+1})">Next Chapter →</button>`:`<span class="pill">💙 The End — Hope you loved it</span>`}
+      </div>
+    </div>`;
+}
+function closeNovel(){ renderNovelLibrary(); }
+
+/* Backup */
+function exportData(){
+  const blob=new Blob([JSON.stringify({app:'hannah-journal', exportedAt:new Date().toISOString(), entries}, null, 2)], {type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='hannah-journal-backup.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+  showToast('Backup downloaded 💙');
+}
+function importData(ev){
+  const file=ev.target.files[0]; if(!file) return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const data=JSON.parse(reader.result);
+      const list=Array.isArray(data)?data:data.entries;
+      if(!Array.isArray(list)) throw new Error('Invalid backup');
+      // merge by id
+      const byId=new Map(entries.map(e=>[e.id,e]));
+      list.forEach(e=>{ if(e && e.id && e.body) byId.set(e.id, e); });
+      entries=[...byId.values()];
+      save(); renderJournals(); showToast('Backup restored 💙');
+    }catch(err){ alert('Could not restore backup: '+err.message); }
+    ev.target.value='';
+  };
+  reader.readAsText(file);
+}
+
+function init(){
+  document.getElementById('todayLabel').textContent = new Date().toLocaleDateString('en-GB',{weekday:'long', day:'2-digit', month:'long', year:'numeric'});
+  document.getElementById('jDate').value=todayStr();
+  renderEmojiBar();
+  load(); seedIfEmpty(); save();
+  renderJournals();
+  renderNovelLibrary();
+  renderGreeting();
+}
+init();
+</script>
+</body>
+</html>
