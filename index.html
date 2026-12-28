@@ -202,6 +202,25 @@
       </div>
       <div id="greetingBox"></div>
       <div class="wish-card" id="wishCard"></div>
+      <div class="layout" style="margin-bottom:18px">
+        <div class="panel">
+          <h2>🌤️ Daily Check-In</h2>
+          <p style="color:var(--muted);margin-top:0;line-height:1.7">How are you feeling today, Hannah?</p>
+          <div class="emoji-bar" id="checkMoodBar"></div>
+          <label for="checkWord">One word for today</label>
+          <input type="text" id="checkWord" placeholder="e.g. calm, hopeful, grateful..." />
+          <div class="toolbar" style="margin-top:12px">
+            <button class="btn btn-primary" onclick="saveCheckIn()">Save Check-In 💙</button>
+          </div>
+          <div id="checkInStatus" class="note" style="margin-top:12px"></div>
+        </div>
+        <div class="panel">
+          <h2>💫 Daily Affirmation</h2>
+          <div id="affirmationCard" style="background:#f7f9ff;border:1px solid #dbe3ff;border-radius:18px;padding:22px;min-height:140px">
+          </div>
+          <button class="btn btn-soft" style="margin-top:12px" onclick="renderAffirmation(true)">New affirmation ✨</button>
+        </div>
+      </div>
       <div class="panel" style="margin-bottom:18px">
         <h2>✨ Quick Actions</h2>
         <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
@@ -330,6 +349,13 @@
             <h2 style="font-size:18px;margin-bottom:10px">🌟 Reasons Hannah Is Amazing</h2>
             <ul id="reasonsList" style="margin:0;padding-left:20px;color:#44507a;line-height:2"></ul>
           </div>
+          <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-top:16px">
+            <h2 style="font-size:18px;margin-bottom:10px">🌬️ Calm Breathing Moment</h2>
+            <p style="color:var(--muted);margin-top:0;line-height:1.7">When you feel overwhelmed, take a minute.</p>
+            <div id="breathCircle" style="width:140px;height:140px;border-radius:50%;margin:14px auto;background:radial-gradient(circle at 30% 30%,#7ea0ff,#2746b8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(39,70,184,.25);transition:transform 4s ease">Breathe</div>
+            <div id="breathText" style="text-align:center;color:#44507a;font-weight:700;min-height:24px">Press start for a calm 1-minute pause</div>
+            <div class="toolbar" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" onclick="startBreathing()">Start 🌸</button><button class="btn btn-ghost" onclick="stopBreathing()">Stop</button></div>
+          </div>
           <div class="note" style="margin-top:16px">💙 Hannah, no matter what kind of day you're having, you are never alone, you are never too much, and you are always worthy of good things.</div>
         </div>
       </div>
@@ -378,6 +404,15 @@
           <div class="toolbar" style="margin-top:14px">
             <button class="btn btn-primary" onclick="savePeriod()">💙 Save Period</button>
             <button class="btn btn-ghost" onclick="clearPeriodForm()">Clear</button>
+          </div>
+          <div style="margin-top:16px">
+            <label>How are you feeling? (symptoms/notes)</label>
+            <div class="emoji-bar" id="periodSymptomBar"></div>
+            <input type="text" id="pNote" placeholder="Optional note: cramps, tired, bloated, mood..." />
+          </div>
+          <div class="panel" style="padding:16px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-top:16px">
+            <h3 style="margin:0 0 8px;color:#7a2f58">🌸 Period Self-Care</h3>
+            <div id="selfCareTip" style="color:#5a3550;line-height:1.8"></div>
           </div>
           <p class="note" style="margin-top:14px">This is a simple personal tracker (not medical advice). Predictions are estimates. If anything feels unusual or painful, please talk to a trusted health professional. 🌸</p>
         </div>
@@ -438,6 +473,68 @@ let editingId = null;
 let currentFilter = 'all';
 let jarNotes = [];
 const JAR_KEY='hannah_happiness_jar_v1';
+const CHECK_KEY='hannah_checkins_v1';
+let checkIns={};
+const AFFIRMATIONS=[
+  "I am worthy of love, peace, and happiness. 💙",
+  "I am growing beautifully, one day at a time. 🌸",
+  "I deserve good things and they are coming to me. ✨",
+  "My feelings matter and I listen to myself with kindness. 🤍",
+  "I am proud of how far I have come. 🌷",
+  "I can handle hard things and still choose joy. 💪",
+  "I am enough, exactly as I am today. 💙",
+  "Today I give myself permission to rest and smile. ☀️",
+  "I am becoming the woman I dream of being. 🌈",
+  "My heart is calm, my mind is clear, my spirit is strong. 🌙"
+];
+function loadCheckIns(){ try{ checkIns=JSON.parse(localStorage.getItem(CHECK_KEY)||'{}')||{}; }catch(e){ checkIns={}; } }
+function saveCheckIns(){ localStorage.setItem(CHECK_KEY, JSON.stringify(checkIns)); }
+let selectedCheckMood='😊';
+function renderCheckMood(){
+  const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
+  const bar=document.getElementById('checkMoodBar'); if(!bar) return;
+  bar.innerHTML=moods.map(m=>`<button type="button" class="emoji-btn ${selectedCheckMood===m?'selected':''}" onclick="selectedCheckMood='${m}';renderCheckMood()">${m}</button>`).join('');
+}
+function saveCheckIn(){
+  loadCheckIns();
+  const word=(document.getElementById('checkWord').value||'').trim();
+  checkIns[todayStr()]={mood:selectedCheckMood, word, date:todayStr()};
+  saveCheckIns(); renderCheckInStatus(); showToast('Check-in saved 💙'); burstHearts();
+}
+function renderCheckInStatus(){
+  loadCheckIns(); const c=checkIns[todayStr()];
+  const el=document.getElementById('checkInStatus'); if(!el) return;
+  if(c){ el.innerHTML=`Today's check-in: <strong>${c.mood} ${escapeHtml(c.word||'Feeling noted')}</strong> 💙`; document.getElementById('checkWord').value=c.word||''; selectedCheckMood=c.mood||'😊'; renderCheckMood(); }
+  else { el.textContent='No check-in yet today. Take a moment for yourself.'; }
+}
+function renderAffirmation(randomize){
+  const d=todayStr(); let idx = 0;
+  for(let i=0;i<d.length;i++) idx+=d.charCodeAt(i);
+  if(randomize) idx = Math.floor(Math.random()*AFFIRMATIONS.length);
+  else idx = idx % AFFIRMATIONS.length;
+  const a=AFFIRMATIONS[idx];
+  document.getElementById('affirmationCard').innerHTML=`<div style="font-size:14px;color:#6b7280;font-weight:700;margin-bottom:10px">FOR HANNAH 💙</div><div style="font-family:Georgia,serif;font-size:28px;line-height:1.5;color:#1f2f66">${a}</div>`;
+}
+let breathTimer=null, breathPhase=0;
+function startBreathing(){
+  stopBreathing();
+  const circle=document.getElementById('breathCircle');
+  const text=document.getElementById('breathText');
+  const phases=[
+    {t:'Breathe in slowly...', s:1.25, ms:4000},
+    {t:'Hold gently...', s:1.25, ms:3000},
+    {t:'Breathe out slowly...', s:0.9, ms:5000}
+  ];
+  let i=0; let rounds=0;
+  const run=()=>{
+    const p=phases[i];
+    text.textContent=p.t + (rounds>=3 ? ' (almost there 💙)' : '');
+    circle.style.transform=`scale(${p.s})`;
+    breathTimer=setTimeout(()=>{ i=(i+1)%phases.length; if(i===0) rounds++; if(rounds>=4){ stopBreathing(); text.textContent='Beautiful. You did it, Hannah. 💙'; circle.style.transform='scale(1)'; return; } run(); }, p.ms);
+  };
+  run();
+}
+function stopBreathing(){ if(breathTimer) clearTimeout(breathTimer); breathTimer=null; const c=document.getElementById('breathCircle'); const t=document.getElementById('breathText'); if(c) c.style.transform='scale(1)'; if(t && t.textContent!=='Beautiful. You did it, Hannah. 💙') t.textContent='Press start for a calm 1-minute pause'; }
 const PERIOD_KEY='hannah_period_v1';
 let periodData={cycle:28, plen:5, entries:[]};
 const PERIOD_MSGS=[
@@ -463,8 +560,9 @@ function savePeriod(){
   const plen=Math.max(2, Math.min(10, parseInt(document.getElementById('pLen').value||'5',10)||5));
   if(!start){ showToast('Please choose a start date 🌸'); return; }
   periodData.cycle=cycle; periodData.plen=plen;
+  const note=(document.getElementById('pNote')?document.getElementById('pNote').value.trim():'');
   const existing=periodData.entries.find(e=>e.start===start);
-  if(existing){ existing.end=end; } else { periodData.entries.push({id:uid(), start, end}); }
+  if(existing){ existing.end=end; existing.note=note; existing.symptoms=selectedPeriodSymptoms.slice(); } else { periodData.entries.push({id:uid(), start, end, note, symptoms:selectedPeriodSymptoms.slice()}); }
   periodData.entries.sort((a,b)=> (b.start||'').localeCompare(a.start||''));
   savePeriodData(); renderPeriod(); showToast('Period saved 💙'); burstHearts();
 }
@@ -477,6 +575,15 @@ function isOnPeriod(today, entries, plen){
   }
   return false;
 }
+const PERIOD_SYMPTOMS=['😣 cramps','😴 tired','😢 emotional','🤕 headache','🍫 cravings','😌 okay','💧 bloated','🤍 gentle day'];
+let selectedPeriodSymptoms=[];
+function renderPeriodSymptoms(){
+  const bar=document.getElementById('periodSymptomBar'); if(!bar) return;
+  bar.innerHTML=PERIOD_SYMPTOMS.map(s=>`<button type="button" class="emoji-btn ${selectedPeriodSymptoms.includes(s)?'selected':''}" onclick="togglePeriodSymptom('${s.replace(/'/g,"\\'")}')">${s}</button>`).join('');
+}
+function togglePeriodSymptom(s){ if(selectedPeriodSymptoms.includes(s)) selectedPeriodSymptoms=selectedPeriodSymptoms.filter(x=>x!==s); else selectedPeriodSymptoms.push(s); renderPeriodSymptoms(); }
+const SELF_CARE=["Drink warm water or tea and rest your body. ☕","Use a warm compress and wear comfy clothes. 🌸","Eat something nourishing and be gentle with yourself. 🍓","Take slow deep breaths — you’re safe and loved. 💙","Rest is productive too. Your body deserves care today. 🌙"];
+function renderSelfCare(){ const el=document.getElementById('selfCareTip'); if(el) el.textContent=SELF_CARE[Math.floor(Math.random()*SELF_CARE.length)]; }
 function renderPeriod(){
   loadPeriod();
   document.getElementById('pCycle').value=periodData.cycle||28;
@@ -1135,6 +1242,7 @@ function init(){
   load(); seedIfEmpty(); save();
   loadJar();
   loadPeriod();
+  loadCheckIns();
   renderJournals();
   renderNovelLibrary();
   renderGreeting();
@@ -1143,6 +1251,11 @@ function init(){
   renderForHannah();
   renderJar();
   renderPeriod();
+  renderCheckMood();
+  renderCheckInStatus();
+  renderAffirmation(false);
+  renderPeriodSymptoms();
+  renderSelfCare();
   document.getElementById('pStart').value=todayStr();
 }
 init();
