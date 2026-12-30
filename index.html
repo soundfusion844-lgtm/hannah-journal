@@ -119,6 +119,14 @@
     .well-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:6px}
     .well-btn{border:1px solid #dbe3ff;background:#fff;color:#2746b8;padding:8px 12px;border-radius:999px;font-weight:700;cursor:pointer}
     .well-btn:hover{background:#eef2ff}
+    .badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin-top:10px}
+    .badge-item{border-radius:16px;padding:14px 10px;text-align:center;border:1px solid #e6ebfb;background:#f7f9ff}
+    .badge-item.locked{opacity:.45;filter:grayscale(1)}
+    .badge-item .bi{font-size:30px;line-height:1}
+    .badge-item .bt{font-weight:800;color:#24305f;font-size:13px;margin-top:6px}
+    .badge-item .bd{font-size:11px;color:#6b7280;margin-top:3px;line-height:1.4}
+    .gift-box-card{background:linear-gradient(135deg,#fff7fb,#eef2ff);border:1px solid #f0d7ea;border-radius:20px;padding:20px;text-align:center}
+    .gift-reveal{display:none;margin-top:14px;background:#fff;border:1px solid #e6ebfb;border-radius:16px;padding:18px;font-family:Georgia,serif;font-size:20px;line-height:1.6;color:#24305f}
     .reader .r-body p{margin:0 0 1em}
     .divider{height:1px;background:#e8ecfb;margin:18px 0}
     .note{font-size:13px;color:var(--muted);background:#f7f9ff;padding:12px 14px;border-radius:12px;border:1px solid #e9eeff}
@@ -246,12 +254,29 @@
             <button class="btn btn-primary" onclick="saveCheckIn()">Save Check-In 💙</button>
           </div>
           <div id="checkInStatus" class="note" style="margin-top:12px"></div>
+          <div style="margin-top:16px;border-top:1px solid #e6ebfb;padding-top:14px">
+            <label>🔔 Gentle daily reminder</label>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+              <input type="time" id="remindTime" style="width:auto;max-width:150px" />
+              <button type="button" class="btn btn-soft" onclick="enableReminder()">Enable reminder 💙</button>
+            </div>
+            <div id="remindStatus" style="font-size:13px;color:#6b7280;margin-top:8px;line-height:1.6">A soft nudge to check in with yourself. Works while the app is open/on this device.</div>
+          </div>
         </div>
         <div class="panel">
           <h2>💫 Daily Affirmation</h2>
           <div id="affirmationCard" style="background:#f7f9ff;border:1px solid #dbe3ff;border-radius:18px;padding:22px;min-height:140px">
           </div>
           <button class="btn btn-soft" style="margin-top:12px" onclick="renderAffirmation(true)">New affirmation ✨</button>
+        </div>
+      </div>
+      <div class="panel" style="margin-bottom:18px">
+        <div class="gift-box-card">
+          <div style="font-size:44px;line-height:1">🎁</div>
+          <div style="font-weight:800;color:#7a2f58;font-size:20px;margin-top:8px;font-family:Georgia,serif">A little gift for today</div>
+          <p style="color:#6b5a72;margin:8px 0 0;line-height:1.7">Tap the gift, Hannah — something sweet is waiting inside. 💙</p>
+          <button class="btn" style="background:#2746b8;color:#fff;margin-top:12px" onclick="openGift()">Open my gift 🎁</button>
+          <div id="giftReveal" class="gift-reveal"></div>
         </div>
       </div>
       <div class="panel" style="margin-bottom:18px">
@@ -627,6 +652,20 @@ function renderInsights(){
       memJar.map(n=>`<div style="background:#fff;border:1px solid #e3e9fb;border-radius:12px;padding:12px 14px;margin-bottom:8px"><span style="color:#6b7280;font-size:12px">${escapeHtml(niceDate(n.date))}</span><div style="color:#33406a;margin-top:4px">${escapeHtml(n.emoji||'💙')} ${escapeHtml(n.text)}</div></div>`).join('')+
       `</div>`;
   }
+  const checkinDays=Object.keys(checkIns).length;
+  const anyHydrated=Object.values(checkIns).some(c=>c && (c.water||0)>=6);
+  let breathed=false; try{ breathed=localStorage.getItem('hannah_breathed')==='1'; }catch(e){}
+  const BADGES=[
+    {i:'🌸', t:'First Steps', d:'Write your first journal', on:entries.length>=1},
+    {i:'🔥', t:'3-Day Streak', d:'Check in 3 days in a row', on:streak>=3},
+    {i:'📓', t:'Dear Diary', d:'Write 10 journals', on:entries.length>=10},
+    {i:'💧', t:'Hydration Star', d:'Drink 6+ glasses in a day', on:anyHydrated},
+    {i:'🌈', t:'Gratitude Heart', d:'Save 5 happy notes', on:jarCount>=5},
+    {i:'📚', t:'Book Lover', d:'Open a story to read', on:readCount>=1},
+    {i:'🌬️', t:'Calm Moment', d:'Try the breathing pause', on:breathed},
+    {i:'💙', t:'Week of Care', d:'Check in on 7 days', on:checkinDays>=7}
+  ];
+  const badgesHtml=`<div style="margin-top:18px"><div style="font-weight:800;color:#1f2f66;margin-bottom:4px">🏆 Hannah's Little Achievements</div><div style="font-size:13px;color:#6b7280">Every small win counts, Hannah. 🌸</div><div class="badge-grid">${BADGES.map(b=>`<div class="badge-item ${b.on?'':'locked'}"><div class="bi">${b.i}</div><div class="bt">${b.t}</div><div class="bd">${b.on?'Unlocked 💙':b.d}</div></div>`).join('')}</div></div>`;
   const dayHtml=days.map(s=>{
     const c=checkIns[s]; const d=new Date(s+'T00:00:00');
     const dow=d.toLocaleDateString('en-GB',{weekday:'narrow'});
@@ -641,7 +680,7 @@ function renderInsights(){
       <span class="pill">📚 ${readCount} stor${readCount===1?'y':'ies'} in progress</span>
     </div>
     <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>
-    ${memHtml}`;
+    ${memHtml}${badgesHtml}`;
 }
 function renderCheckMood(){
   const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
@@ -755,6 +794,75 @@ async function installApp(){
   deferredInstall=null;
   const b=document.getElementById('installBtn'); if(b) b.style.display='none';
 }
+// ----- Cozy gift -----
+const GIFTS=[
+  "Hannah, you are someone's answered prayer. 💙",
+  "Your kindness makes ordinary days feel special. 🌸",
+  "You don't have to be perfect to be wonderful. ✨",
+  "I hope today hugs your heart gently. 🫶",
+  "You are braver than you believe. 💪",
+  "Someone in this world smiles because of you today. 🥰",
+  "Your dreams are worth chasing, one small step at a time. 🌈",
+  "Rest is allowed. You have earned softness. 🌙",
+  "You are loved more than words can say, Hannah. 💙",
+  "Today, let yourself receive good things. 🎀"
+];
+function playChime(){
+  try{
+    const ctx=new (window.AudioContext||window.webkitAudioContext)();
+    const notes=[523.25,659.25,783.99];
+    notes.forEach((f,i)=>{
+      const o=ctx.createOscillator(); const g=ctx.createGain();
+      o.type='sine'; o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001, ctx.currentTime+i*0.18);
+      g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime+i*0.18+0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime+i*0.18+0.9);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(ctx.currentTime+i*0.18); o.stop(ctx.currentTime+i*0.18+1);
+    });
+  }catch(e){}
+}
+function openGift(){
+  const msg=GIFTS[Math.floor(Math.random()*GIFTS.length)];
+  const el=document.getElementById('giftReveal');
+  el.textContent='💙 '+msg; el.style.display='block';
+  playChime(); burstHearts();
+}
+// ----- Gentle reminder -----
+function renderReminderStatus(){
+  const t=localStorage.getItem('hannah_remind_time')||'';
+  const inp=document.getElementById('remindTime'); if(inp && t) inp.value=t;
+  const st=document.getElementById('remindStatus'); if(!st) return;
+  if(!('Notification' in window)){ st.textContent='Notifications are not supported in this browser — your daily wish on Home is here for you 💙'; return; }
+  if(Notification.permission==='granted' && t) st.textContent='Reminder on for '+t+' 💙 We will greet you gently when the app opens after that time.';
+  else if(Notification.permission==='denied') st.textContent='Notifications are blocked in this browser. You can allow them in browser settings.';
+  else st.textContent='Pick a time and tap Enable — we will ask your browser for permission.';
+}
+async function enableReminder(){
+  const t=document.getElementById('remindTime').value;
+  const st=document.getElementById('remindStatus');
+  if(!t){ st.textContent='Please choose a time first 🌸'; return; }
+  localStorage.setItem('hannah_remind_time', t);
+  if(!('Notification' in window)){ st.textContent='Reminder saved for '+t+' 💙 (Notifications not supported here.)'; return; }
+  const perm=await Notification.requestPermission();
+  if(perm==='granted'){ st.textContent='Reminder on for '+t+' 💙'; showToast('Gentle reminder on 🔔'); }
+  else { st.textContent='Permission was not granted — reminder time saved, but notifications are off.'; }
+}
+function checkReminderOnLoad(){
+  renderReminderStatus();
+  const t=localStorage.getItem('hannah_remind_time'); if(!t) return;
+  const today=todayStr();
+  if(localStorage.getItem('hannah_last_remind')===today) return;
+  const now=new Date(); const hh=String(now.getHours()).padStart(2,'0'); const mm=String(now.getMinutes()).padStart(2,'0');
+  if((hh+':'+mm) >= t){
+    localStorage.setItem('hannah_last_remind', today);
+    const msg='Hannah, a gentle hello 💙 Time for your daily check-in.';
+    if('Notification' in window && Notification.permission==='granted'){
+      try{ new Notification("Hannah's Journal 💙", {body: msg}); }catch(e){}
+    }
+    setTimeout(()=>showToast(msg), 800);
+  }
+}
 let breathTimer=null, breathPhase=0;
 // Companion
 let recognition=null; let listening=false;
@@ -821,6 +929,7 @@ function initCompanion(){
   addChat('assistant', msg);
 }
 function startBreathing(){
+  try{ localStorage.setItem('hannah_breathed','1'); }catch(e){}
   stopBreathing();
   const circle=document.getElementById('breathCircle');
   const text=document.getElementById('breathText');
@@ -1573,6 +1682,7 @@ function init(){
   renderEnergy();
   renderInsights();
   maybeLockOnLoad();
+  checkReminderOnLoad();
   document.getElementById('pStart').value=todayStr();
 }
 init();
