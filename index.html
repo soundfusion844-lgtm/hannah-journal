@@ -127,6 +127,32 @@
     .badge-item .bd{font-size:11px;color:#6b7280;margin-top:3px;line-height:1.4}
     .gift-box-card{background:linear-gradient(135deg,#fff7fb,#eef2ff);border:1px solid #f0d7ea;border-radius:20px;padding:20px;text-align:center}
     .gift-reveal{display:none;margin-top:14px;background:#fff;border:1px solid #e6ebfb;border-radius:16px;padding:18px;font-family:Georgia,serif;font-size:20px;line-height:1.6;color:#24305f}
+    body.night{background:linear-gradient(180deg,#141b38,#11172e);color:#e8ecff}
+    body.night .panel{background:#1c2447;color:#e8ecff;border-color:#33406e}
+    body.night .panel h2{color:#bcd0ff}
+    body.night .entry-item,body.night .novel-card{background:#232e5c;border-color:#33406e}
+    body.night .entry-item.active{background:#2a376e;border-color:#5a7be8}
+    body.night .entry-item .title{color:#dbe6ff}
+    body.night .entry-item .preview,body.night .novel-card .desc{color:#aab8e8}
+    body.night .reader .r-title{color:#cfe0ff}
+    body.night .reader .r-body{color:#dde6ff}
+    body.night input,body.night select,body.night textarea{background:#141b38;color:#eef2ff;border-color:#33406e}
+    body.night .btn-ghost{background:#232e5c;color:#dbe6ff;border-color:#33406e}
+    body.night .btn-soft{background:#232e5c;color:#cfe0ff}
+    body.night .nav button{background:#1c2447;color:#dbe6ff;border-color:#33406e}
+    body.night .note{background:#232e5c;color:#b9c4e8;border-color:#33406e}
+    body.night .empty{background:#1a2346;color:#aab8e8;border-color:#33406e}
+    body.night .insight-day,body.night .badge-item{background:#232e5c;border-color:#33406e}
+    body.night .badge-item .bt{color:#dbe6ff}
+    body.night .badge-item .bd{color:#aab8e8}
+    body.night .bottom-nav{background:rgba(20,27,56,.97);border-color:#33406e}
+    body.night .bottom-nav .bn{color:#aab8e8}
+    body.night .bottom-nav .bn.active{background:#2746b8;color:#fff}
+    body.night #chatLog{background:#141b38;border-color:#33406e}
+    body.night #chatLog > div > div{background:#232e5c !important;color:#e8ecff !important;border-color:#33406e !important}
+    body.night .pill{background:#2a376e;color:#bcd0ff}
+    body.night .chapter-nav button{background:#232e5c;color:#cfe0ff;border-color:#33406e}
+    body.night .chapter-nav button.active{background:#2746b8;color:#fff}
     .reader .r-body p{margin:0 0 1em}
     .divider{height:1px;background:#e8ecfb;margin:18px 0}
     .note{font-size:13px;color:var(--muted);background:#f7f9ff;padding:12px 14px;border-radius:12px;border:1px solid #e9eeff}
@@ -196,6 +222,7 @@
         <div style="text-align:right;position:relative">
           <div style="font-size:54px;line-height:1">📖🌸</div>
           <div style="font-size:13px;color:rgba(255,255,255,.85);margin-top:8px" id="todayLabel"></div>
+          <button id="nightBtn" class="btn" style="background:rgba(255,255,255,.16);color:#fff;margin-top:10px;padding:9px 13px" onclick="toggleNight()">🌙 Night</button>
         </div>
       </div>
       <div class="stats">
@@ -417,6 +444,7 @@
             <div style="font-size:14px;opacity:.9;font-weight:700;letter-spacing:.4px">A MESSAGE FOR HANNAH</div>
             <div id="smileMsg" style="font-family:Georgia,serif;font-size:26px;line-height:1.5;margin:14px 0">You are beautiful, loved, and enough. 💙</div>
             <button class="btn" style="background:#fff;color:#2746b8" onclick="newSmile()">Tap for a smile ✨</button>
+            <button class="btn" style="background:#fff;color:#2746b8;margin-left:8px" onclick="hugHannah()">🤗 Hug Me</button>
           </div>
           <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none">
             <h2 style="font-size:18px;margin-bottom:10px">🌟 Reasons Hannah Is Amazing</h2>
@@ -519,6 +547,18 @@
           <label style="display:flex;align-items:center;gap:8px;font-weight:600;color:#44507a"><input type="checkbox" id="voiceOn" checked /> Voice on</label>
         </div>
         <div id="chatStatus" style="margin-top:10px;font-size:13px;color:#6b7280"></div>
+        <div class="panel" style="padding:16px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-top:16px">
+          <h3 style="margin:0 0 8px;color:#1f2f66">🤖 Optional Real AI (your own key)</h3>
+          <p style="color:#6b7280;font-size:13px;line-height:1.7;margin-top:0">Leave blank to use the built-in gentle companion. If you add an OpenAI-compatible API key, the companion will reply with real AI. The key is stored only on this device.</p>
+          <input type="text" id="aiEndpoint" placeholder="Endpoint: https://api.openai.com/v1/chat/completions" style="margin-bottom:8px" />
+          <input type="text" id="aiModel" placeholder="Model: gpt-4o-mini" style="margin-bottom:8px" />
+          <input type="password" id="aiKey" placeholder="API key (sk-...)" style="margin-bottom:10px" autocomplete="off" />
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <button class="btn btn-primary" onclick="saveAIConfig()">Save AI settings</button>
+            <button class="btn btn-ghost" onclick="clearAIConfig()">Turn AI off</button>
+            <span id="aiStatus" style="font-size:13px;color:#6b7280">Built-in companion is on 💙</span>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -863,6 +903,73 @@ function checkReminderOnLoad(){
     setTimeout(()=>showToast(msg), 800);
   }
 }
+// ----- Hug -----
+const HUGS=[
+  "Sending you the warmest hug, Hannah 🤗 You are loved so much.",
+  "Come here — a big, cozy hug just for you, Hannah 💙",
+  "Hug delivered! You deserve softness and care today. 🫶",
+  "Wrapping you in a warm hug, Hannah. You are never alone. 🌸"
+];
+function hugHannah(){
+  const msg=HUGS[Math.floor(Math.random()*HUGS.length)];
+  const el=document.getElementById('smileMsg'); if(el) el.textContent=msg;
+  burstHearts(); if(typeof playChime==='function') playChime();
+  speakText(msg);
+}
+// ----- Night mode -----
+function applyNight(){
+  const on=localStorage.getItem('hannah_night')==='1';
+  document.body.classList.toggle('night', on);
+  const b=document.getElementById('nightBtn'); if(b) b.textContent=on?'☀️ Day':'🌙 Night';
+}
+function toggleNight(){
+  const on=document.body.classList.toggle('night');
+  localStorage.setItem('hannah_night', on?'1':'0');
+  const b=document.getElementById('nightBtn'); if(b) b.textContent=on?'☀️ Day':'🌙 Night';
+  showToast(on?'Night mode 🌙':'Day mode ☀️');
+}
+// ----- Optional real AI -----
+function getAIConfig(){ try{ return JSON.parse(localStorage.getItem('hannah_ai_cfg')||'null'); }catch(e){ return null; } }
+function saveAIConfig(){
+  const endpoint=(document.getElementById('aiEndpoint').value||'https://api.openai.com/v1/chat/completions').trim();
+  const model=(document.getElementById('aiModel').value||'gpt-4o-mini').trim();
+  const key=(document.getElementById('aiKey').value||'').trim();
+  const st=document.getElementById('aiStatus');
+  if(!key){ clearAIConfig(); return; }
+  localStorage.setItem('hannah_ai_cfg', JSON.stringify({endpoint, model, key}));
+  if(st) st.textContent='Real AI on with '+model+' 💙';
+  showToast('AI companion saved 🤖');
+}
+function clearAIConfig(){
+  localStorage.removeItem('hannah_ai_cfg');
+  const st=document.getElementById('aiStatus'); if(st) st.textContent='Built-in companion is on 💙';
+  showToast('Built-in companion on 💙');
+}
+function loadAIConfigToForm(){
+  const cfg=getAIConfig(); if(!cfg) return;
+  const ep=document.getElementById('aiEndpoint'); const md=document.getElementById('aiModel'); const ky=document.getElementById('aiKey'); const st=document.getElementById('aiStatus');
+  if(ep) ep.value=cfg.endpoint||''; if(md) md.value=cfg.model||''; if(ky) ky.value=cfg.key||'';
+  if(st) st.textContent='Real AI on with '+(cfg.model||'gpt-4o-mini')+' 💙';
+}
+const CRISIS_RE=/(suicide|kill myself|end my life|self[- ]harm|hurt myself)/i;
+function crisisReply(){
+  return "Hannah, I'm really glad you told me. You matter so much. Please reach out right now to someone you trust, or call emergency services (999 / 112 in Kenya) or a trusted health professional. You don't have to carry this alone — please tell a person near you today. 💙";
+}
+async function aiReply(userMsg){
+  const cfg=getAIConfig(); if(!cfg || !cfg.key) return null;
+  const res=await fetch(cfg.endpoint||'https://api.openai.com/v1/chat/completions', {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':'Bearer '+cfg.key},
+    body: JSON.stringify({model: cfg.model||'gpt-4o-mini', temperature:0.7, messages:[
+      {role:'system', content:"You are Hannah's gentle companion in her journal app. Hannah Njeri is a young Kenyan woman. Be warm, sweet, supportive and concise (2-4 sentences). Use her name sometimes. Encourage self-care. You are not a doctor; if she seems in crisis, gently urge her to contact a trusted person or professional immediately."},
+      {role:'user', content:userMsg}
+    ]})
+  });
+  if(!res.ok) throw new Error('AI '+res.status);
+  const j=await res.json();
+  const text=j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
+  return text ? String(text).trim() : null;
+}
 let breathTimer=null, breathPhase=0;
 // Companion
 let recognition=null; let listening=false;
@@ -903,11 +1010,13 @@ function companionReply(msg){
   if(/thank/.test(m)) return `Anytime, ${name}. I'm always here to cheer you on. 💙`;
   return `I'm here with you, ${name}. You can tell me if you feel happy, sad, tired, stressed, or need encouragement. I can also give you an affirmation or a journal prompt. 💙`;
 }
-function sendChat(){
+async function sendChat(){
   const inp=document.getElementById('chatInput'); const msg=(inp.value||'').trim(); if(!msg) return;
   addChat('user', msg); inp.value='';
-  const reply=companionReply(msg);
-  setTimeout(()=>{ addChat('assistant', reply); speakText(reply); }, 350);
+  let reply=null;
+  if(CRISIS_RE.test(msg)){ reply=crisisReply(); }
+  else { try{ reply=await aiReply(msg); }catch(e){ reply=null; } if(!reply) reply=companionReply(msg); }
+  addChat('assistant', reply); speakText(reply);
 }
 function quickTalk(msg){ document.getElementById('chatInput').value=msg; sendChat(); }
 function toggleListen(){
@@ -1437,7 +1546,7 @@ function switchTab(tab, btn){
   if(tab==='journals') renderJournals();
   if(tab==='novels') renderNovelLibrary();
   if(tab==='write' && !editingId) prepareNewForm();
-  if(tab==='companion') initCompanion();
+  if(tab==='companion'){ initCompanion(); loadAIConfigToForm(); }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 
@@ -1630,13 +1739,15 @@ function closeNovel(){ renderNovelLibrary(); }
 
 /* Backup */
 function exportData(){
-  const blob=new Blob([JSON.stringify({app:'hannah-journal', exportedAt:new Date().toISOString(), entries}, null, 2)], {type:'application/json'});
+  try{ loadJar(); loadPeriod(); loadCheckIns(); }catch(e){}
+  const data={app:'hannah-journal', version:2, exportedAt:new Date().toISOString(), entries, jarNotes:(typeof jarNotes!=='undefined'?jarNotes:[]), periodData:(typeof periodData!=='undefined'?periodData:null), checkIns:(typeof checkIns!=='undefined'?checkIns:{}), readSize:localStorage.getItem('hannah_readsize')||'19'};
+  const blob=new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
   a.download='hannah-journal-backup.json';
   a.click();
   URL.revokeObjectURL(a.href);
-  showToast('Backup downloaded 💙');
+  showToast('Full backup downloaded 💙');
 }
 function importData(ev){
   const file=ev.target.files[0]; if(!file) return;
@@ -1650,7 +1761,14 @@ function importData(ev){
       const byId=new Map(entries.map(e=>[e.id,e]));
       list.forEach(e=>{ if(e && e.id && e.body) byId.set(e.id, e); });
       entries=[...byId.values()];
-      save(); renderJournals(); showToast('Backup restored 💙');
+      save();
+      if(!Array.isArray(data) && Array.isArray(data.jarNotes)){ try{ localStorage.setItem(JAR_KEY, JSON.stringify(data.jarNotes)); }catch(e){} }
+      if(data && data.periodData){ try{ localStorage.setItem(PERIOD_KEY, JSON.stringify(data.periodData)); }catch(e){} }
+      if(data && data.checkIns){ try{ localStorage.setItem(CHECK_KEY, JSON.stringify(data.checkIns)); }catch(e){} }
+      if(data && data.readSize){ try{ localStorage.setItem('hannah_readsize', String(data.readSize)); applyReadSize(); }catch(e){} }
+      try{ loadJar(); loadPeriod(); loadCheckIns(); }catch(e){}
+      renderJournals(); try{ renderJar(); renderPeriod(); renderInsights(); renderCheckInStatus(); }catch(e){}
+      showToast('Backup restored 💙');
     }catch(err){ alert('Could not restore backup: '+err.message); }
     ev.target.value='';
   };
@@ -1683,6 +1801,7 @@ function init(){
   renderInsights();
   maybeLockOnLoad();
   checkReminderOnLoad();
+  applyNight();
   document.getElementById('pStart').value=todayStr();
 }
 init();
