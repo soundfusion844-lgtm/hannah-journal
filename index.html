@@ -165,6 +165,16 @@
   </style>
 </head>
 <body>
+  <div id="lockScreen" class="modal-wrap" style="display:none;z-index:400">
+    <div class="modal">
+      <div class="gift-box">🔒💙</div>
+      <h3 style="font-size:28px">Hannah's Journal</h3>
+      <p>Enter your PIN to open your private journal.</p>
+      <input type="password" id="pinInput" inputmode="numeric" maxlength="6" placeholder="Enter PIN" style="text-align:center;font-size:22px;letter-spacing:6px;margin-bottom:12px" onkeydown="if(event.key==='Enter'){unlockApp();}" />
+      <div><button class="btn btn-primary" onclick="unlockApp()">Unlock 💙</button></div>
+      <div id="pinMsg" style="margin-top:10px;color:#c0354f;font-weight:700;font-size:14px"></div>
+    </div>
+  </div>
   <div class="app">
     <header class="hero">
       <div class="hero-top">
@@ -184,6 +194,7 @@
         <div class="stat"><div class="n" id="statEntries">0</div><div class="l">Journal entries</div></div>
         <div class="stat"><div class="n" id="statNovels">0</div><div class="l">Stories to read</div></div>
         <div class="stat"><div class="n" id="statWords">0</div><div class="l">Words written</div></div>
+        <button id="installBtn" class="btn" style="display:none;background:#fff;color:#2746b8;align-self:center" onclick="installApp()">📲 Install App</button>
       </div>
     </header>
 
@@ -331,6 +342,8 @@
         </div>
         <div class="toolbar">
           <button class="btn btn-primary" onclick="saveEntry()">💙 Save Journal</button>
+          <button class="btn btn-soft" type="button" id="dictateBtn" onclick="toggleDictate()">🎤 Dictate</button>
+          <span id="dictateStatus" style="font-size:13px;color:#6b7280"></span>
           <button class="btn btn-soft" onclick="insertEmoji('💙')">Add 💙</button>
           <button class="btn btn-ghost" onclick="cancelEdit()">Cancel</button>
         </div>
@@ -503,6 +516,17 @@ You are thoughtful, you are special, and your words matter. Keep writing, keep d
 <em>“She believed she could, and she was right.”</em> 💙</p>
         </div>
         <div class="divider"></div>
+        <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-bottom:16px">
+          <h2 style="font-size:18px;margin-bottom:8px">🔒 Private PIN Lock</h2>
+          <p style="color:var(--muted);margin-top:0;line-height:1.7">Protect Hannah's journals, period tracker, and notes with a 4–6 digit PIN on this device.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="password" id="newPinInput" inputmode="numeric" maxlength="6" placeholder="New PIN" style="max-width:180px;text-align:center;letter-spacing:4px" />
+            <button class="btn btn-primary" onclick="setPinFromInput()">Set / Change PIN</button>
+            <button class="btn btn-ghost" onclick="removePin()">Remove PIN</button>
+            <button class="btn btn-soft" onclick="lockAppNow()">Lock now 🔒</button>
+          </div>
+          <div id="pinSetStatus" style="margin-top:10px;font-size:13px;color:#44507a"></div>
+        </div>
         <div class="toolbar">
           <button class="btn btn-soft" onclick="exportData()">⬇️ Backup My Journals</button>
           <button class="btn btn-ghost" onclick="document.getElementById('importFile').click()">⬆️ Restore Backup</button>
@@ -593,6 +617,16 @@ function renderInsights(){
   while(true){ const s=cursor.toISOString().slice(0,10); if(checkIns[s] || entries.some(e=>e.date===s)){ streak++; cursor.setDate(cursor.getDate()-1); } else break; }
   let readCount=0; try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); if(k && k.indexOf('hannah_reading_')===0) readCount++; } }catch(e){}
   const jarCount=(typeof jarNotes!=='undefined' && Array.isArray(jarNotes)) ? jarNotes.length : 0;
+  const todayMD=todayStr().slice(5);
+  const memEntries=entries.filter(e=>(e.date||'').slice(5)===todayMD && e.date!==todayStr());
+  const memJar=((typeof jarNotes!=='undefined' && Array.isArray(jarNotes))?jarNotes:[]).filter(n=>(n.date||'').slice(5)===todayMD && n.date!==todayStr());
+  let memHtml='';
+  if(memEntries.length || memJar.length){
+    memHtml=`<div style="margin-top:16px"><div style="font-weight:800;color:#1f2f66;margin-bottom:10px">🕰️ On This Day — Memories</div>`+
+      memEntries.map(e=>`<div style="background:#fff;border:1px solid #e3e9fb;border-radius:12px;padding:12px 14px;margin-bottom:8px;cursor:pointer" onclick="openEntry('${e.id}"><strong>${escapeHtml(e.mood||'💙')} ${escapeHtml(e.title||'')}</strong> <span style="color:#6b7280;font-size:12px">${escapeHtml(niceDate(e.date))}</span><div style="color:#5b647a;font-size:13px;margin-top:4px">${escapeHtml((e.body||'').slice(0,140))}...</div></div>`).join('')+
+      memJar.map(n=>`<div style="background:#fff;border:1px solid #e3e9fb;border-radius:12px;padding:12px 14px;margin-bottom:8px"><span style="color:#6b7280;font-size:12px">${escapeHtml(niceDate(n.date))}</span><div style="color:#33406a;margin-top:4px">${escapeHtml(n.emoji||'💙')} ${escapeHtml(n.text)}</div></div>`).join('')+
+      `</div>`;
+  }
   const dayHtml=days.map(s=>{
     const c=checkIns[s]; const d=new Date(s+'T00:00:00');
     const dow=d.toLocaleDateString('en-GB',{weekday:'narrow'});
@@ -606,7 +640,8 @@ function renderInsights(){
       <span class="pill">🫙 ${jarCount} happy note(s)</span>
       <span class="pill">📚 ${readCount} stor${readCount===1?'y':'ies'} in progress</span>
     </div>
-    <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>`;
+    <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>
+    ${memHtml}`;
 }
 function renderCheckMood(){
   const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
@@ -633,6 +668,92 @@ function renderAffirmation(randomize){
   else idx = idx % AFFIRMATIONS.length;
   const a=AFFIRMATIONS[idx];
   document.getElementById('affirmationCard').innerHTML=`<div style="font-size:14px;color:#6b7280;font-weight:700;margin-bottom:10px">FOR HANNAH 💙</div><div style="font-family:Georgia,serif;font-size:28px;line-height:1.5;color:#1f2f66">${a}</div>`;
+}
+// ----- PIN lock -----
+const PIN_KEY='hannah_pin_hash_v1';
+async function hashPin(pin){
+  try{
+    if(window.crypto && crypto.subtle){
+      const buf=await crypto.subtle.digest('SHA-256', new TextEncoder().encode('hannah-'+pin));
+      return 'sha256:'+Array.from(new Uint8Array(buf)).map(b=>b.toString(16).padStart(2,'0')).join('');
+    }
+  }catch(e){}
+  let h=5381; const s='hannah-'+pin; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; }
+  return 'simple:'+h.toString(16);
+}
+async function setPinFromInput(){
+  const v=(document.getElementById('newPinInput').value||'').trim();
+  const st=document.getElementById('pinSetStatus');
+  if(!/^\d{4,6}$/.test(v)){ st.textContent='Please enter a 4–6 digit PIN.'; return; }
+  localStorage.setItem(PIN_KEY, await hashPin(v));
+  document.getElementById('newPinInput').value='';
+  st.textContent='PIN set 💙 Your journal will be locked next time it opens.';
+  showToast('PIN set 🔒');
+}
+function removePin(){
+  if(!confirm('Remove PIN protection from this device?')) return;
+  localStorage.removeItem(PIN_KEY);
+  const st=document.getElementById('pinSetStatus'); if(st) st.textContent='PIN removed.';
+  showToast('PIN removed');
+}
+function lockAppNow(){
+  if(!localStorage.getItem(PIN_KEY)){ showToast('Set a PIN first 🔒'); return; }
+  document.getElementById('lockScreen').style.display='flex';
+  const inp=document.getElementById('pinInput'); if(inp){ inp.value=''; inp.focus(); }
+}
+async function unlockApp(){
+  const v=(document.getElementById('pinInput').value||'').trim();
+  const msg=document.getElementById('pinMsg');
+  const saved=localStorage.getItem(PIN_KEY);
+  if(!saved){ document.getElementById('lockScreen').style.display='none'; return; }
+  if(await hashPin(v)===saved){ document.getElementById('lockScreen').style.display='none'; msg.textContent=''; showToast('Welcome back, Hannah 💙'); }
+  else { msg.textContent='Wrong PIN. Try again 💙'; }
+}
+function maybeLockOnLoad(){
+  if(localStorage.getItem(PIN_KEY)){
+    document.getElementById('lockScreen').style.display='flex';
+  }
+}
+// ----- Dictation for journals -----
+let dictateRec=null; let dictating=false;
+function toggleDictate(){
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  const status=document.getElementById('dictateStatus');
+  const btn=document.getElementById('dictateBtn');
+  if(!SR){ status.textContent='Dictation needs Chrome/Edge. You can type instead 💙'; return; }
+  if(dictating && dictateRec){ dictateRec.stop(); return; }
+  dictateRec=new SR(); dictateRec.lang='en-US'; dictateRec.interimResults=false;
+  dictating=true; btn.textContent='🛑 Listening...'; status.textContent='Listening — speak now, Hannah 🎤';
+  dictateRec.onresult=(e)=>{
+    const t=e.results[0][0].transcript;
+    const ta=document.getElementById('jBody');
+    const start=ta.selectionStart||ta.value.length;
+    ta.value=ta.value.slice(0,start)+' '+t+' '+ta.value.slice(ta.selectionEnd||start);
+    ta.focus();
+  };
+  dictateRec.onerror=()=>{ status.textContent='Could not hear clearly — please try again.'; };
+  dictateRec.onend=()=>{ dictating=false; btn.textContent='🎤 Dictate'; if(status.textContent.startsWith('Listening')) status.textContent=''; };
+  dictateRec.start();
+}
+// ----- Share wish -----
+function shareWish(){
+  const text=(window._currentWish||'Have a lovely day, Hannah 💙') + ' — Hannah Njeri';
+  if(navigator.share){ navigator.share({title:"Hannah's Journal", text}).catch(()=>{}); return; }
+  if(navigator.clipboard){ navigator.clipboard.writeText(text).then(()=>showToast('Wish copied 💌')).catch(()=>showToast('Copy not available')); }
+  else showToast('Sharing not available here');
+}
+// ----- Install app -----
+let deferredInstall=null;
+window.addEventListener('beforeinstallprompt', e=>{
+  e.preventDefault(); deferredInstall=e;
+  const b=document.getElementById('installBtn'); if(b) b.style.display='inline-flex';
+});
+async function installApp(){
+  if(!deferredInstall){ showToast('Use your browser menu → Add to Home Screen 📲'); return; }
+  deferredInstall.prompt();
+  try{ await deferredInstall.userChoice; }catch(e){}
+  deferredInstall=null;
+  const b=document.getElementById('installBtn'); if(b) b.style.display='none';
 }
 let breathTimer=null, breathPhase=0;
 // Companion
@@ -846,10 +967,12 @@ const WISHES = [
 ];
 function renderWish(){
   const w = WISHES[Math.floor(Math.random()*WISHES.length)];
+  window._currentWish=w;
   document.getElementById('wishCard').innerHTML = `
     <div class="wish-title">💌 A Special Wish For Hannah</div>
     <div class="wish-text">${w}</div>
-    <div class="wish-small">Have a good day, Hannah Njeri. You deserve all the happiness in the world. 🌸</div>`;
+    <div class="wish-small">Have a good day, Hannah Njeri. You deserve all the happiness in the world. 🌸</div>
+    <button class="btn" style="background:#fff;color:#2746b8;margin-top:10px" onclick="shareWish()">Share this wish 💌</button>`;
 }
 function closeGift(){ document.getElementById('giftModal').classList.add('hidden'); localStorage.setItem('hannah_gift_seen','1'); }
 function maybeShowGift(){ if(!localStorage.getItem('hannah_gift_seen')) document.getElementById('giftModal').classList.remove('hidden'); }
@@ -1449,6 +1572,7 @@ function init(){
   applyReadSize();
   renderEnergy();
   renderInsights();
+  maybeLockOnLoad();
   document.getElementById('pStart').value=todayStr();
 }
 init();
