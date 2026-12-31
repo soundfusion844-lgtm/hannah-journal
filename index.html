@@ -398,6 +398,13 @@
         <input type="file" id="jPhoto" accept="image/*" onchange="previewPhoto(event)" style="margin-bottom:10px" />
         <img id="photoPreview" alt="" style="display:none;width:100%;max-height:240px;object-fit:cover;border-radius:14px;margin-bottom:12px" />
         <button type="button" class="btn btn-ghost" id="removePhotoBtn" style="display:none;margin-bottom:14px" onclick="clearPhoto()">Remove photo</button>
+        <label>🎙️ Voice note (optional, up to 30 seconds)</label>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+          <button type="button" class="btn btn-soft" id="recBtn" onclick="toggleRecord()">🎙️ Record voice note</button>
+          <span id="recStatus" style="font-size:13px;color:#6b7280">Recordings save inside the journal entry on this device.</span>
+          <button type="button" class="btn btn-ghost" id="removeAudioBtn" style="display:none" onclick="clearAudio()">Remove voice note</button>
+        </div>
+        <audio id="audioPreview" controls style="display:none;width:100%;margin-bottom:14px"></audio>
         <div class="field" style="margin-bottom:14px">
           <label for="jBody">Dear Journal...</label>
           <textarea id="jBody" placeholder="Write from your heart, Hannah... 💙&#10;&#10;Today I feel...&#10;Something beautiful that happened...&#10;What I'm grateful for..."></textarea>
@@ -418,6 +425,7 @@
         <div class="panel" style="margin-bottom:18px">
           <h2>📚 Hannah's Reading Corner</h2>
           <p style="color:var(--muted);margin:0 0 10px;line-height:1.8">Sweet stories to warm your heart. Pick a story, relax, and enjoy. 💙</p>
+          <input class="search" id="novelSearch" placeholder="Search stories... (title, love, hope)" oninput="renderNovelLibrary()" style="margin-bottom:12px" />
           <div class="note">📖 <strong>Real classic included:</strong> “The Angel Over the Right Shoulder” (1852, public domain, Project Gutenberg). More free real novels/stories: <a href="https://www.gutenberg.org/ebooks/subject/1375" target="_blank" style="color:#2746b8;font-weight:700">Short Stories</a> · <a href="https://www.gutenberg.org/ebooks/subject/25" target="_blank" style="color:#2746b8;font-weight:700">Fiction</a> · <a href="https://www.gutenberg.org/ebooks/search/?query=lcc.ps%20love&submit_search=Go%21" target="_blank" style="color:#2746b8;font-weight:700">Romance & Love Stories</a> (free).</div>
         </div>
         <div class="novel-grid" id="novelGrid"></div>
@@ -532,6 +540,11 @@
           <div id="periodStats" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px"></div>
           <h3 style="margin:0 0 10px;color:#1f2f66">History</h3>
           <div id="periodList" style="display:grid;gap:10px"></div>
+          <div class="toolbar" style="margin-top:16px">
+            <button class="btn btn-soft" onclick="generatePeriodSummary()">📋 Make my summary</button>
+            <button class="btn btn-ghost" onclick="window.print()">🖨️ Print</button>
+          </div>
+          <div id="periodSummary" style="display:none;margin-top:12px;background:#f7f9ff;border:1px solid #dbe3ff;border-radius:16px;padding:16px;white-space:pre-wrap;line-height:1.8;color:#33406a;font-size:14px"></div>
         </div>
       </div>
     </section>
@@ -592,6 +605,16 @@ You are thoughtful, you are special, and your words matter. Keep writing, keep d
         </div>
         <div class="divider"></div>
         <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-bottom:16px">
+          <h2 style="font-size:18px;margin-bottom:8px">🎉 Special Countdown</h2>
+          <p style="color:var(--muted);margin-top:0;line-height:1.7">Count down to something sweet — a birthday, anniversary, or special day.</p>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+            <input type="text" id="specialLabel" placeholder="e.g. My Birthday" style="max-width:220px" />
+            <input type="date" id="specialDate" style="max-width:180px" />
+            <button class="btn btn-primary" onclick="saveSpecial()">Save countdown</button>
+          </div>
+          <div id="specialStatus" style="margin-top:10px;font-size:14px;color:#44507a;font-weight:600"></div>
+        </div>
+        <div class="panel" style="padding:18px;background:#fbfcff;border:1px solid #e8ecfb;box-shadow:none;margin-bottom:16px">
           <h2 style="font-size:18px;margin-bottom:8px">🔒 Private PIN Lock</h2>
           <p style="color:var(--muted);margin-top:0;line-height:1.7">Protect Hannah's journals, period tracker, and notes with a 4–6 digit PIN on this device.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
@@ -608,6 +631,7 @@ You are thoughtful, you are special, and your words matter. Keep writing, keep d
           <input type="file" id="importFile" accept=".json" class="hidden" onchange="importData(event)" />
         </div>
         <p class="note" style="margin-top:14px">Your journals are saved on this device (in your browser). Use “Backup My Journals” to keep a safe copy.</p>
+        <div id="storageInfo" class="note" style="margin-top:10px"></div>
       </div>
     </section>
 
@@ -774,7 +798,7 @@ function renderInsights(){
       <span class="pill">📚 ${readCount} stor${readCount===1?'y':'ies'} in progress</span>
     </div>
     <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>
-    ${memHtml}${badgesHtml}${continueHtml}${calendarHtml}`;
+    ${memHtml}${badgesHtml}${continueHtml}${(typeof specialText==='function' && specialText())?('<div style="margin-top:14px;background:#fff8ec;border:1px solid #f2dfae;border-radius:16px;padding:16px;font-weight:700;color:#7a5a12;text-align:center;font-size:17px">'+escapeHtml(specialText())+'</div>'):''}${calendarHtml}`;
 }
 function renderCheckMood(){
   const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
@@ -1074,6 +1098,123 @@ function togglePiano(){
 function stopPiano(){
   if(pianoTimer) clearInterval(pianoTimer); pianoTimer=null;
   const btn=document.getElementById('pianoBtn'); if(btn) btn.textContent='🎹 Calm piano';
+}
+// ----- Voice notes -----
+let audioData=''; let recStream=null; let mediaRecorder=null; let recChunks=[]; let recTimer=null; let recSecs=0; let recording=false;
+function clearAudio(){
+  audioData='';
+  const pv=document.getElementById('audioPreview'); const rm=document.getElementById('removeAudioBtn'); const st=document.getElementById('recStatus');
+  if(pv){ pv.style.display='none'; pv.removeAttribute('src'); }
+  if(rm) rm.style.display='none';
+  if(st) st.textContent='Recordings save inside the journal entry on this device.';
+}
+async function toggleRecord(){
+  if(recording){ stopRecord(); return; }
+  const btn=document.getElementById('recBtn'); const st=document.getElementById('recStatus');
+  if(!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){ st.textContent='Microphone recording is not supported in this browser.'; return; }
+  try{
+    recStream=await navigator.mediaDevices.getUserMedia({audio:true});
+  }catch(e){ st.textContent='Microphone permission denied. Allow mic access to record 💙'; return; }
+  try{
+    const mime=(window.MediaRecorder && MediaRecorder.isTypeSupported('audio/webm')) ? 'audio/webm' : '';
+    mediaRecorder=mime ? new MediaRecorder(recStream,{mimeType:mime}) : new MediaRecorder(recStream);
+  }catch(e){ try{ recStream.getTracks().forEach(t=>t.stop()); }catch(_){} st.textContent='Recording is not supported in this browser.'; return; }
+  recChunks=[]; recording=true; recSecs=0;
+  if(btn) btn.textContent='🛑 Stop (0s)';
+  if(st) st.textContent='Recording... speak now, Hannah 🎙️';
+  mediaRecorder.ondataavailable=(e)=>{ if(e.data && e.data.size) recChunks.push(e.data); };
+  mediaRecorder.onstop=()=>{
+    recording=false;
+    if(btn) btn.textContent='🎙️ Record voice note';
+    if(recTimer){ clearInterval(recTimer); recTimer=null; }
+    try{ if(recStream) recStream.getTracks().forEach(t=>t.stop()); }catch(e){}
+    const blob=new Blob(recChunks,{type:mediaRecorder.mimeType||'audio/webm'});
+    recChunks=[];
+    if(!blob.size){ if(st) st.textContent='No audio captured — please try again.'; return; }
+    const reader=new FileReader();
+    reader.onload=()=>{
+      audioData=String(reader.result||'');
+      const pv=document.getElementById('audioPreview'); const rm=document.getElementById('removeAudioBtn');
+      if(pv){ pv.src=audioData; pv.style.display='block'; }
+      if(rm) rm.style.display='inline-flex';
+      if(st) st.textContent='Voice note ready 💙 It will save with this journal.';
+    };
+    reader.readAsDataURL(blob);
+  };
+  mediaRecorder.start();
+  recTimer=setInterval(()=>{ recSecs++; if(btn) btn.textContent='🛑 Stop ('+recSecs+'s)'; if(st) st.textContent='Recording... '+recSecs+'s / 30s 🎙️'; if(recSecs>=30){ stopRecord(); } },1000);
+}
+function stopRecord(){ try{ if(mediaRecorder && mediaRecorder.state!=='inactive') mediaRecorder.stop(); }catch(e){ recording=false; } }
+// ----- Journal draft autosave -----
+function saveDraft(){
+  try{
+    const t=document.getElementById('jTitle'); const b=document.getElementById('jBody');
+    localStorage.setItem('hannah_draft_v1', JSON.stringify({title:t?t.value:'', body:b?b.value:''}));
+  }catch(e){}
+}
+function loadDraftObj(){ try{ return JSON.parse(localStorage.getItem('hannah_draft_v1')||'null'); }catch(e){ return null; } }
+function clearDraft(){ try{ localStorage.removeItem('hannah_draft_v1'); }catch(e){} }
+// ----- Period summary -----
+function generatePeriodSummary(){
+  loadPeriod();
+  const es=(periodData.entries||[]).slice().sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  const last=es[es.length-1];
+  const lines=[];
+  lines.push("Hannah's Period Summary 💙");
+  lines.push('Generated: '+fmtDate(todayStr()));
+  lines.push('Cycle length setting: '+(periodData.cycle||28)+' days');
+  lines.push('Period length setting: '+(periodData.plen||5)+' days');
+  lines.push('Average cycle (from history): '+avgCycleText());
+  if(last){ lines.push('Last period start: '+fmtDate(last.start)); lines.push('Next predicted: '+fmtDate(addDays(last.start, periodData.cycle||28))); }
+  lines.push('');
+  lines.push('History:');
+  if(!es.length) lines.push('- No periods recorded yet.');
+  es.slice().reverse().forEach(en=>{
+    const dur=en.end ? (daysBetween(en.start,en.end)+1)+' days' : 'length not set';
+    lines.push('- '+fmtDate(en.start)+(en.end?' to '+fmtDate(en.end):'')+' ('+dur+')'+((en.symptoms&&en.symptoms.length)?' — '+en.symptoms.join(', '):'')+(en.note?' — '+en.note:''));
+  });
+  loadCheckIns();
+  const recent=Object.keys(checkIns).sort().slice(-7);
+  if(recent.length){ lines.push(''); lines.push('Recent check-ins:'); recent.forEach(ds=>{ const c=checkIns[ds]; lines.push('- '+fmtDate(ds)+': '+(c.mood||'')+' '+(c.word||'')+(c.energy?' · '+c.energy:'')+(c.sleep?' · sleep '+c.sleep:'')); }); }
+  lines.push('');
+  lines.push('Made with care in Hannah\'s Journal. This summary is a personal tracker, not medical advice.');
+  const el=document.getElementById('periodSummary');
+  el.textContent=lines.join('\n'); el.style.display='block';
+  showToast('Summary ready 💙 Tap Print to print it');
+}
+// ----- Special countdown -----
+function getSpecial(){ try{ return JSON.parse(localStorage.getItem('hannah_special_v1')||'null'); }catch(e){ return null; } }
+function specialText(){
+  const sp=getSpecial(); if(!sp || !sp.date) return '';
+  const label=sp.label||'Special Day';
+  const diff=Math.round((new Date(sp.date+'T00:00:00')-new Date(todayStr()+'T00:00:00'))/86400000);
+  if(diff>0) return '🎉 '+diff+' day'+(diff===1?'':'s')+' until '+label+'!';
+  if(diff===0) return '🎉 Today is '+label+'! Enjoy your day, Hannah 💙';
+  return '✨ '+Math.abs(diff)+' day'+(Math.abs(diff)===1?'':'s')+' since '+label+' — hope it was lovely, Hannah 💙';
+}
+function saveSpecial(){
+  const label=(document.getElementById('specialLabel').value||'Special Day').trim();
+  const date=document.getElementById('specialDate').value;
+  const st=document.getElementById('specialStatus');
+  if(!date){ if(st) st.textContent='Please choose a date 🌸'; return; }
+  localStorage.setItem('hannah_special_v1', JSON.stringify({label, date}));
+  renderSpecialStatus();
+  try{ renderInsights(); }catch(e){}
+  showToast('Countdown saved 🎉');
+}
+function renderSpecialStatus(){
+  const sp=getSpecial();
+  const lbl=document.getElementById('specialLabel'); const dt=document.getElementById('specialDate'); const st=document.getElementById('specialStatus');
+  if(sp){ if(lbl) lbl.value=sp.label||''; if(dt) dt.value=sp.date||''; }
+  if(st) st.textContent=sp?specialText():'No special date saved yet.';
+}
+// ----- Storage info -----
+function renderStorageInfo(){
+  const el=document.getElementById('storageInfo'); if(!el) return;
+  let total=0, count=0;
+  try{ for(let i=0;i<localStorage.length;i++){ const k=localStorage.key(i); const v=localStorage.getItem(k)||''; total+=(k.length+v.length)*2; count++; } }catch(e){}
+  const kb=Math.round(total/1024);
+  el.innerHTML='💾 This device is using about <strong>'+kb.toLocaleString()+' KB</strong> for Hannah\'s Journal data ('+count+' saved items). Use Backup to keep a safe copy.';
 }
 let breathTimer=null, breathPhase=0;
 // Companion
@@ -1689,7 +1830,7 @@ function renderList(){
           <span class="pill">${escapeHtml((e.date||'').slice(0,10))}</span>
         </div>
       </div>
-      <div class="meta">${escapeHtml(niceDate(e.date))}</div>
+      <div class="meta">${escapeHtml(niceDate(e.date))}${e.audio?' · 🎙️ voice note':''}</div>
       <div class="preview">${escapeHtml(e.body||'')}</div>
       ${e.photo?`<img class="entry-thumb" src="${e.photo}" alt="">`:''}
     </div>`).join('');
@@ -1710,6 +1851,7 @@ function openEntry(id){
         <span>${e.fav?'⭐ Favorite':'☆ Not favorited'}</span>
       </div>
       ${e.photo?`<img class="reader-photo" src="${e.photo}" alt="">`:''}
+      ${e.audio?`<audio controls src="${e.audio}" style="width:100%;margin-bottom:16px"></audio>`:''}
       <div class="r-body">${escapeHtml(e.body||'')}</div>
     </div>`;
   renderList();
@@ -1734,8 +1876,11 @@ function prepareNewForm(){
     document.getElementById('jTitle').value='';
     document.getElementById('jDate').value=todayStr();
     document.getElementById('jMood').value='😊';
-    document.getElementById('jBody').value='';
+    const _dr=loadDraftObj();
+    document.getElementById('jTitle').value=(_dr && _dr.title)?_dr.title:'';
+    document.getElementById('jBody').value=(_dr && _dr.body)?_dr.body:'';
     clearPhoto();
+    clearAudio();
   }
   renderEmojiBar();
 }
@@ -1766,14 +1911,15 @@ function saveEntry(){
   if(!body){ showToast('Please write something first 💙'); return; }
   if(editingId){
     const e=entries.find(x=>x.id===editingId);
-    if(e){ e.title=title; e.date=date; e.mood=mood; e.body=body; e.photo=photoData||e.photo||''; e.updatedAt=new Date().toISOString(); currentId=e.id; }
+    if(e){ e.title=title; e.date=date; e.mood=mood; e.body=body; e.photo=photoData||e.photo||''; e.audio=audioData||e.audio||''; e.updatedAt=new Date().toISOString(); currentId=e.id; }
     showToast('Journal updated 💙');
   } else {
-    const e={id:uid(), title, date, mood, body, photo:photoData||'', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
+    const e={id:uid(), title, date, mood, body, photo:photoData||'', audio:audioData||'', createdAt:new Date().toISOString(), updatedAt:new Date().toISOString()};
     entries.push(e); currentId=e.id;
     showToast('Journal saved beautifully 💙'); burstHearts();
   }
   editingId=null;
+  clearDraft();
   save();
   switchTab('journals', document.querySelector('.nav button[data-tab="journals"]'));
 }
@@ -1791,6 +1937,8 @@ function editCurrent(){
   document.getElementById('jDate').value=e.date||todayStr();
   document.getElementById('jMood').value=e.mood||'😊';
   document.getElementById('jBody').value=e.body||'';
+  audioData=e.audio||'';
+  if(audioData){ const _pv=document.getElementById('audioPreview'); _pv.src=audioData; _pv.style.display='block'; document.getElementById('removeAudioBtn').style.display='inline-flex'; document.getElementById('recStatus').textContent='Voice note loaded 💙'; } else { clearAudio(); }
   photoData=e.photo||'';
   if(photoData){ const pv=document.getElementById('photoPreview'); pv.src=photoData; pv.style.display='block'; document.getElementById('removePhotoBtn').style.display='inline-flex'; }
   renderEmojiBar(e.mood);
@@ -1807,11 +1955,18 @@ function deleteCurrent(){
 }
 
 /* Novels */
+function getFavNovels(){ try{ return JSON.parse(localStorage.getItem('hannah_fav_novels')||'[]'); }catch(e){ return []; } }
+function toggleFavNovel(ev,id){ ev.stopPropagation(); let favs=getFavNovels(); if(favs.includes(id)) favs=favs.filter(x=>x!==id); else favs.push(id); localStorage.setItem('hannah_fav_novels', JSON.stringify(favs)); renderNovelLibrary(); }
+function clearNovelSearch(){ const el=document.getElementById('novelSearch'); if(el){ el.value=''; renderNovelLibrary(); } }
 function renderNovelLibrary(){
   document.getElementById('novelLibrary').classList.remove('hidden');
   document.getElementById('novelReader').classList.add('hidden');
   const grid=document.getElementById('novelGrid');
-  grid.innerHTML = NOVELS.map(n=>`
+  const _sq=((document.getElementById('novelSearch')||{}).value||'').toLowerCase().trim();
+  const _favs=getFavNovels();
+  const _list=NOVELS.filter(n=>!_sq || (n.title+' '+n.tag+' '+n.desc).toLowerCase().includes(_sq));
+  if(!_list.length){ grid.innerHTML='<div class="empty" style="grid-column:1/-1"><div class="big">📚</div><div>No stories match your search.</div><button class="btn btn-soft" style="margin-top:10px" onclick="clearNovelSearch()">Show all stories</button></div>'; return; }
+  grid.innerHTML = _list.map(n=>`
     <div class="novel-card" onclick="openNovel('${n.id}')">
       <div class="novel-cover">
         <div class="emoji">${n.emoji}</div>
@@ -1819,6 +1974,7 @@ function renderNovelLibrary(){
       </div>
       <p class="desc">${escapeHtml(n.desc)}</p>
       <span class="tag">${escapeHtml(n.tag)}</span>
+      <button class="pill-btn ${_favs.includes(n.id)?'active':''}" style="margin-left:8px" onclick="toggleFavNovel(event,'${n.id}')">${_favs.includes(n.id)?'⭐ Favorite':'☆ Favorite'}</button>
     </div>`).join('');
 }
 function openNovel(id, chapterIndex=0){
@@ -1919,6 +2075,9 @@ function init(){
   maybeLockOnLoad();
   checkReminderOnLoad();
   applyNight();
+  try{ const _jb=document.getElementById('jBody'); if(_jb) _jb.addEventListener('input', saveDraft); const _jt=document.getElementById('jTitle'); if(_jt) _jt.addEventListener('input', saveDraft); }catch(e){}
+  renderSpecialStatus();
+  renderStorageInfo();
   document.getElementById('pStart').value=todayStr();
 }
 init();
