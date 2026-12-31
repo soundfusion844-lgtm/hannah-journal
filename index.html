@@ -126,6 +126,14 @@
     .badge-item .bt{font-weight:800;color:#24305f;font-size:13px;margin-top:6px}
     .badge-item .bd{font-size:11px;color:#6b7280;margin-top:3px;line-height:1.4}
     .gift-box-card{background:linear-gradient(135deg,#fff7fb,#eef2ff);border:1px solid #f0d7ea;border-radius:20px;padding:20px;text-align:center}
+    .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+    .cal-h{text-align:center;font-size:11px;color:#6b7280;font-weight:800}
+    .cal-day{background:#f7f9ff;border:1px solid #e6ebfb;border-radius:10px;padding:6px 2px;text-align:center;min-height:52px}
+    .cal-day.cal-today{border-color:#2746b8;box-shadow:inset 0 0 0 1px #2746b8;background:#eef2ff}
+    .cal-d{font-size:11px;color:#6b7280;font-weight:700}
+    .cal-m{font-size:18px;line-height:1.2}
+    .cal-p{font-size:11px}
+    .cal-blank{background:transparent;border:none}
     .gift-reveal{display:none;margin-top:14px;background:#fff;border:1px solid #e6ebfb;border-radius:16px;padding:18px;font-family:Georgia,serif;font-size:20px;line-height:1.6;color:#24305f}
     body.night{background:linear-gradient(180deg,#141b38,#11172e);color:#e8ecff}
     body.night .panel{background:#1c2447;color:#e8ecff;border-color:#33406e}
@@ -295,6 +303,8 @@
           <div id="affirmationCard" style="background:#f7f9ff;border:1px solid #dbe3ff;border-radius:18px;padding:22px;min-height:140px">
           </div>
           <button class="btn btn-soft" style="margin-top:12px" onclick="renderAffirmation(true)">New affirmation ✨</button>
+          <div id="verseCard" style="margin-top:14px;background:#fff8ec;border:1px solid #f2dfae;border-radius:16px;padding:16px"></div>
+          <button class="btn btn-ghost" style="margin-top:10px" onclick="renderVerse(true)">New verse 🙏</button>
         </div>
       </div>
       <div class="panel" style="margin-bottom:18px">
@@ -455,7 +465,7 @@
             <p style="color:var(--muted);margin-top:0;line-height:1.7">When you feel overwhelmed, take a minute.</p>
             <div id="breathCircle" style="width:140px;height:140px;border-radius:50%;margin:14px auto;background:radial-gradient(circle at 30% 30%,#7ea0ff,#2746b8);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(39,70,184,.25);transition:transform 4s ease">Breathe</div>
             <div id="breathText" style="text-align:center;color:#44507a;font-weight:700;min-height:24px">Press start for a calm 1-minute pause</div>
-            <div class="toolbar" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" onclick="startBreathing()">Start 🌸</button><button class="btn btn-ghost" onclick="stopBreathing()">Stop</button></div>
+            <div class="toolbar" style="justify-content:center;margin-top:12px"><button class="btn btn-primary" onclick="startBreathing()">Start 🌸</button><button class="btn btn-ghost" onclick="stopBreathing()">Stop</button><button class="btn btn-soft" id="pianoBtn" onclick="togglePiano()">🎹 Calm piano</button></div>
           </div>
           <div class="note" style="margin-top:16px">💙 Hannah, no matter what kind of day you're having, you are never alone, you are never too much, and you are always worthy of good things.</div>
         </div>
@@ -706,6 +716,50 @@ function renderInsights(){
     {i:'💙', t:'Week of Care', d:'Check in on 7 days', on:checkinDays>=7}
   ];
   const badgesHtml=`<div style="margin-top:18px"><div style="font-weight:800;color:#1f2f66;margin-bottom:4px">🏆 Hannah's Little Achievements</div><div style="font-size:13px;color:#6b7280">Every small win counts, Hannah. 🌸</div><div class="badge-grid">${BADGES.map(b=>`<div class="badge-item ${b.on?'':'locked'}"><div class="bi">${b.i}</div><div class="bt">${b.t}</div><div class="bd">${b.on?'Unlocked 💙':b.d}</div></div>`).join('')}</div></div>`;
+  // Month calendar (mood + period)
+  let calendarHtml='';
+  try{
+    loadPeriod();
+    const cn=new Date(); const cy=cn.getFullYear(); const cm=cn.getMonth();
+    const firstDay=new Date(cy,cm,1); const blanks=(firstDay.getDay()+6)%7;
+    const dim=new Date(cy,cm+1,0).getDate();
+    const mName=firstDay.toLocaleDateString('en-GB',{month:'long',year:'numeric'});
+    const pad2=n=>String(n).padStart(2,'0');
+    let cells='';
+    for(let b=0;b<blanks;b++) cells+='<div class="cal-day cal-blank"></div>';
+    for(let d=1;d<=dim;d++){
+      const ds=cy+'-'+pad2(cm+1)+'-'+pad2(d);
+      const c=checkIns[ds];
+      const per=(typeof isOnPeriod==='function' && periodData && Array.isArray(periodData.entries)) ? isOnPeriod(ds, periodData.entries, periodData.plen||5) : false;
+      cells+=`<div class="cal-day ${ds===todayStr()?'cal-today':''}"><div class="cal-d">${d}</div><div class="cal-m">${c?escapeHtml(c.mood||'💙'):'·'}</div>${per?'<div class="cal-p">🌺</div>':''}</div>`;
+    }
+    calendarHtml=`<div style="margin-top:16px"><div style="font-weight:800;color:#1f2f66;margin-bottom:10px">📅 ${escapeHtml(mName)} — moods 💙 &amp; 🌺 period days</div><div class="cal-grid"><div class="cal-h">M</div><div class="cal-h">T</div><div class="cal-h">W</div><div class="cal-h">T</div><div class="cal-h">F</div><div class="cal-h">S</div><div class="cal-h">S</div>${cells}</div></div>`;
+  }catch(e){}
+  // Continue reading
+  let continueHtml='';
+  try{
+    const inProg=NOVELS.filter(n=>{ const v=localStorage.getItem('hannah_reading_'+n.id); return v!==null && !isNaN(+v); });
+    if(inProg.length){
+      const n=inProg[0]; const idxN=Math.max(0, Math.min(n.chapters.length-1, parseInt(localStorage.getItem('hannah_reading_'+n.id)||'0',10)||0));
+      const ch=n.chapters[idxN];
+      continueHtml=`<div style="margin-top:14px;background:#f0f4ff;border:1px solid #d6e1ff;border-radius:16px;padding:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap"><div style="font-size:34px">${n.emoji}</div><div style="flex:1;min-width:180px"><div style="font-weight:800;color:#1f2f66">📖 Continue reading</div><div style="color:#44507a;font-size:14px">${escapeHtml(n.title)} — ${escapeHtml(ch.title)}</div></div><button class="btn btn-primary" onclick="switchTab('novels', document.querySelector('[data-tab=novels]')); openNovel('${n.id}');">Read 💙</button></div>`;
+    }
+  }catch(e){}
+  // Achievement celebration (once per new badge)
+  try{
+    const unlockedNow=BADGES.filter(b=>b.on).map(b=>b.t);
+    const seenRaw=localStorage.getItem('hannah_badges_seen');
+    if(seenRaw===null){ localStorage.setItem('hannah_badges_seen', JSON.stringify(unlockedNow)); }
+    else {
+      const seen=JSON.parse(seenRaw||'[]');
+      const newly=BADGES.filter(b=>b.on && !seen.includes(b.t));
+      if(newly.length){
+        localStorage.setItem('hannah_badges_seen', JSON.stringify(unlockedNow));
+        const firstNew=newly[0].t;
+        setTimeout(()=>{ showToast('🏆 New achievement: '+firstNew+' 💙'); burstHearts(); },700);
+      }
+    }
+  }catch(e){}
   const dayHtml=days.map(s=>{
     const c=checkIns[s]; const d=new Date(s+'T00:00:00');
     const dow=d.toLocaleDateString('en-GB',{weekday:'narrow'});
@@ -720,7 +774,7 @@ function renderInsights(){
       <span class="pill">📚 ${readCount} stor${readCount===1?'y':'ies'} in progress</span>
     </div>
     <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>
-    ${memHtml}${badgesHtml}`;
+    ${memHtml}${badgesHtml}${continueHtml}${calendarHtml}`;
 }
 function renderCheckMood(){
   const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
@@ -970,6 +1024,57 @@ async function aiReply(userMsg){
   const text=j && j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
   return text ? String(text).trim() : null;
 }
+// ----- Daily verse (KJV, public domain) -----
+const VERSES=[
+  {t:"I can do all things through Christ which strengtheneth me.", r:"Philippians 4:13 (KJV)"},
+  {t:"Be strong and of a good courage; for the LORD thy God is with thee whithersoever thou goest.", r:"Joshua 1:9 (KJV)"},
+  {t:"The LORD is my strength and my shield; my heart trusted in him, and I am helped.", r:"Psalm 28:7 (KJV)"},
+  {t:"Let all your things be done with charity.", r:"1 Corinthians 16:14 (KJV)"},
+  {t:"Weeping may endure for a night, but joy cometh in the morning.", r:"Psalm 30:5 (KJV)"},
+  {t:"Thou wilt keep him in perfect peace, whose mind is stayed on thee.", r:"Isaiah 26:3 (KJV)"},
+  {t:"For God hath not given us the spirit of fear; but of power, and of love, and of a sound mind.", r:"2 Timothy 1:7 (KJV)"}
+];
+function renderVerse(randomize){
+  const el=document.getElementById('verseCard'); if(!el) return;
+  let idx;
+  if(randomize){ idx=Math.floor(Math.random()*VERSES.length); }
+  else { const d=todayStr(); let s=0; for(let i=0;i<d.length;i++) s+=d.charCodeAt(i); idx=s%VERSES.length; }
+  const v=VERSES[idx];
+  el.innerHTML=`<div style="font-size:12px;color:#9a7b24;font-weight:800;margin-bottom:8px">🙏 TODAY'S VERSE</div><div style="font-family:Georgia,serif;font-size:19px;line-height:1.7;color:#5b4636">"${v.t}"</div><div style="margin-top:8px;font-size:13px;color:#9a7b24;font-weight:700">${v.r}</div>`;
+}
+// ----- Calm piano -----
+let pianoCtx=null, pianoTimer=null, pianoStep=0;
+const PIANO_CHORDS=[[220.00,261.63,329.63],[174.61,220.00,261.63],[196.00,261.63,329.63],[196.00,246.94,293.66]];
+function playPianoChord(freqs){
+  if(!pianoCtx) return;
+  const t=pianoCtx.currentTime;
+  freqs.forEach((f,k)=>{
+    const o=pianoCtx.createOscillator(); const g=pianoCtx.createGain();
+    o.type='triangle'; o.frequency.value=f;
+    const start=t+k*0.08;
+    g.gain.setValueAtTime(0.0001,start);
+    g.gain.exponentialRampToValueAtTime(0.045,start+0.08);
+    g.gain.exponentialRampToValueAtTime(0.0001,start+1.8);
+    o.connect(g); g.connect(pianoCtx.destination);
+    o.start(start); o.stop(start+2);
+  });
+}
+function togglePiano(){
+  const btn=document.getElementById('pianoBtn');
+  if(pianoTimer){ stopPiano(); return; }
+  try{
+    pianoCtx=pianoCtx||new (window.AudioContext||window.webkitAudioContext)();
+    pianoCtx.resume();
+  }catch(e){ showToast('Sound not available here 🎹'); return; }
+  playPianoChord(PIANO_CHORDS[pianoStep%4]); pianoStep++;
+  pianoTimer=setInterval(()=>{ playPianoChord(PIANO_CHORDS[pianoStep%4]); pianoStep++; },1400);
+  if(btn) btn.textContent='⏹ Stop piano';
+  showToast('Calm piano playing 🎹 tap Stop to pause');
+}
+function stopPiano(){
+  if(pianoTimer) clearInterval(pianoTimer); pianoTimer=null;
+  const btn=document.getElementById('pianoBtn'); if(btn) btn.textContent='🎹 Calm piano';
+}
 let breathTimer=null, breathPhase=0;
 // Companion
 let recognition=null; let listening=false;
@@ -1106,6 +1211,16 @@ function renderPeriodSymptoms(){
 function togglePeriodSymptom(s){ if(selectedPeriodSymptoms.includes(s)) selectedPeriodSymptoms=selectedPeriodSymptoms.filter(x=>x!==s); else selectedPeriodSymptoms.push(s); renderPeriodSymptoms(); }
 const SELF_CARE=["Drink warm water or tea and rest your body. ☕","Use a warm compress and wear comfy clothes. 🌸","Eat something nourishing and be gentle with yourself. 🍓","Take slow deep breaths — you’re safe and loved. 💙","Rest is productive too. Your body deserves care today. 🌙"];
 function renderSelfCare(){ const el=document.getElementById('selfCareTip'); if(el) el.textContent=SELF_CARE[Math.floor(Math.random()*SELF_CARE.length)]; }
+function avgCycleText(){
+  try{
+    const es=(periodData.entries||[]).slice().sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+    if(es.length<2) return '—';
+    let sum=0,cnt=0;
+    for(let i=1;i<es.length;i++){ const diff=Math.round((new Date(es[i].start+'T00:00:00')-new Date(es[i-1].start+'T00:00:00'))/86400000); if(diff>0 && diff<=60){ sum+=diff; cnt++; } }
+    if(!cnt) return '—';
+    return Math.round(sum/cnt)+' days';
+  }catch(e){ return '—'; }
+}
 function renderPeriod(){
   loadPeriod();
   document.getElementById('pCycle').value=periodData.cycle||28;
@@ -1121,6 +1236,7 @@ function renderPeriod(){
     {l:'Last period', v:last?fmtDate(last.start):'—'},
     {l:'Next predicted', v:next?fmtDate(next):'—'},
     {l:'Estimated fertile window', v:(fertileStart?fmtDate(fertileStart)+' - '+fmtDate(fertileEnd):'—')},
+    {l:'Average cycle', v:avgCycleText()},
     {l:'Today', v:onPeriod?'🌺 Period day / take it easy':'💙 Not marked as period day'}
   ];
   document.getElementById('periodStats').innerHTML=stats.map(s=>`<div style="background:#f7f9ff;border:1px solid #e6ebfb;border-radius:14px;padding:14px"><div style="font-size:12px;color:#6b7280;margin-bottom:6px">${s.l}</div><div style="font-weight:700;color:#24305f;line-height:1.5">${s.v}</div></div>`).join('');
@@ -1794,6 +1910,7 @@ function init(){
   renderCheckMood();
   renderCheckInStatus();
   renderAffirmation(false);
+  renderVerse(false);
   renderPeriodSymptoms();
   renderSelfCare();
   applyReadSize();
