@@ -281,9 +281,10 @@
       <button data-tab="forher" onclick="switchTab('forher',this)">💝 For Hannah</button>
       <button data-tab="jar" onclick="switchTab('jar',this)">🌈 Happiness Jar</button>
       <button data-tab="period" onclick="switchTab('period',this)">🌺 Period Care</button>
-      <button data-tab="companion" onclick="switchTab('companion',this)">🎙️ Companion</button>
       <button data-tab="novels" onclick="switchTab('novels',this)">📚 Novels</button>
+      <button data-tab="companion" onclick="switchTab('companion',this)">🎙️ Companion</button>
       <button data-tab="about" onclick="switchTab('about',this)">💙 About</button>
+    
     </nav>
 
     <!-- JOURNALS TAB -->
@@ -298,8 +299,28 @@
           <button class="btn btn-primary" onclick="closeGift()">Open My Journal 💙</button>
         </div>
       </div>
+      <div class="section-title">Today at a glance</div>
       <div id="greetingBox"></div>
       <div class="wish-card" id="wishCard"></div>
+      <div class="panel" style="margin-bottom:18px">
+        <h2>✨ Quick Actions</h2>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="newEntry()">✍️ Write Journal</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('forher', document.querySelector('[data-tab=\'forher\']'))">💝 Open When...</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('jar', document.querySelector('[data-tab=\'jar\']'))">🌈 Happiness Jar</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('period', document.querySelector('[data-tab=\'period\']'))">🌺 Period Care</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('novels', document.querySelector('[data-tab=\'novels\']'))">📚 Read a Novel</button>
+          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('companion', document.querySelector('[data-tab=\'companion\']'))">🎙️ Talk to Companion</button>
+        
+          
+          
+          
+          
+          
+          
+        </div>
+      </div>
+
       <div class="layout" style="margin-bottom:18px">
         <div class="panel">
           <h2>🌤️ Daily Check-In</h2>
@@ -350,21 +371,12 @@
           <div id="giftReveal" class="gift-reveal"></div>
         </div>
       </div>
+      <div class="section-title">Your progress &amp; memories</div>
       <div class="panel" style="margin-bottom:18px">
         <h2>📊 Your Week at a Glance</h2>
         <div id="insightsPanel"></div>
       </div>
-      <div class="panel" style="margin-bottom:18px">
-        <h2>✨ Quick Actions</h2>
-        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px">
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="newEntry()">✍️ Write Journal</button>
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('forher', document.querySelector('[data-tab=\'forher\']'))">💝 Open When...</button>
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('jar', document.querySelector('[data-tab=\'jar\']'))">🌈 Happiness Jar</button>
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('period', document.querySelector('[data-tab=\'period\']'))">🌺 Period Care</button>
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('companion', document.querySelector('[data-tab=\'companion\']'))">🎙️ Talk to Companion</button>
-          <button class="btn btn-soft" style="justify-content:center;padding:16px" onclick="switchTab('novels', document.querySelector('[data-tab=\'novels\']'))">📚 Read a Novel</button>
-        </div>
-      </div>
+      <div class="section-title">Your journals</div>
       <div class="layout">
         <div class="panel entry-list-panel">
           <h2>📓 My Journals</h2>
@@ -669,14 +681,15 @@ You are thoughtful, you are special, and your words matter. Keep writing, keep d
       </div>
     </section>
 
-    <div class="footer-note">Hannah's Journal v8 · Made with 💙 for Hannah Njeri</div>
+    <div class="footer-note">Hannah's Journal v10 · Made with 💙 for Hannah Njeri</div>
   </div>
   <nav class="bottom-nav no-print" id="bottomNav">
-    <button class="bn active" data-tab="journals" onclick="switchTab('journals',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span><span>Home</span></button>
-    <button class="bn" data-tab="write" onclick="switchTab('write',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></span><span>Write</span></button>
-    <button class="bn" data-tab="forher" onclick="switchTab('forher',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span>For You</span></button>
-    <button class="bn" data-tab="jar" onclick="switchTab('jar',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span><span>Jar</span></button>
-    <button class="bn" data-tab="companion" onclick="switchTab('companion',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span><span>Talk</span></button>
+    <button class="bn active" data-tab="journals" aria-label="Home" onclick="switchTab('journals',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9 21v-6h6v6"/></svg></span><span>Home</span></button>
+    <button class="bn" data-tab="write" aria-label="Write" onclick="switchTab('write',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.83 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg></span><span>Write</span></button>
+    <button class="bn" data-tab="forher" aria-label="For You" onclick="switchTab('forher',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></span><span>For You</span></button>
+    <button class="bn" data-tab="jar" aria-label="Jar" onclick="switchTab('jar',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8 14s1.5 2 4 2 4-2 4-2"/><line x1="9" y1="9" x2="9.01" y2="9"/><line x1="15" y1="9" x2="15.01" y2="9"/></svg></span><span>Jar</span></button>
+    <button class="bn" data-tab="novels" aria-label="Read" onclick="switchTab('novels',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg></span><span>Read</span></button>
+    <button class="bn" data-tab="companion" aria-label="Talk" onclick="switchTab('companion',this)"><span class="ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg></span><span>Talk</span></button>
   </nav>
   <div class="toast" id="toast"></div>
 
@@ -832,7 +845,7 @@ function renderInsights(){
       <span class="pill">📚 ${readCount} stor${readCount===1?'y':'ies'} in progress</span>
     </div>
     <p class="note" style="margin-top:12px;margin-bottom:0">💙 Small check-ins count, Hannah. Showing up for yourself — even for one word — is a win. 🌸</p>
-    ${memHtml}${badgesHtml}${continueHtml}${(typeof specialText==='function' && specialText())?('<div style="margin-top:14px;background:#fff8ec;border:1px solid #f2dfae;border-radius:16px;padding:16px;font-weight:700;color:#7a5a12;text-align:center;font-size:17px">'+escapeHtml(specialText())+'</div>'):''}${calendarHtml}`;
+    ${continueHtml}${calendarHtml}${memHtml}${badgesHtml}${(typeof specialText==='function' && specialText())?('<div style="margin-top:14px;background:#fff8ec;border:1px solid #f2dfae;border-radius:16px;padding:16px;font-weight:700;color:#7a5a12;text-align:center;font-size:17px">'+escapeHtml(specialText())+'</div>'):''}`;
 }
 function renderCheckMood(){
   const moods=['😊','🥰','😌','🙏','💪','😢','😴','🌸','✨'];
